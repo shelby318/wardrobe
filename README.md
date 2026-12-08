@@ -13,11 +13,13 @@ diarahkan ke kontak WhatsApp atau link olshop masing-masing toko.
 - Harga, tombol hubungi toko (WhatsApp), dan tombol link olshop.
 - Buat toko + akun pemilik (Supabase Auth) + tambah produk + upload foto
   produk ke bucket `product-photos`; toko terlihat semua pengunjung.
-- Cermin kamar ganti: kamera real time (bukan foto), pakaian digambar
-  mengikuti pose bahu/pinggul dengan MediaPipe Pose Landmarker bila
-  perangkat mendukung; ada pengatur ukuran/posisi manual sebagai cadangan.
-  Ini overlay pakaian mengikuti pose, bukan kain 3D fisik yang benar-benar
-  membungkus badan.
+- Cermin kamar ganti: kamera real time, pakaian mengikuti pose
+  bahu/pinggul/lutut/pergelangan kaki dengan MediaPipe Pose Landmarker
+  (pemetaan object-fit: cover + cermin, penghalusan gerakan, cutout
+  transparan; foto tanpa latar transparan dibersihkan latar polosnya
+  atau diganti gambar vektor, bukan kotak foto melayang). Ada pengatur
+  ukuran/posisi manual sebagai cadangan. Ini pratinjau 2D mengikuti pose,
+  bukan simulasi kain 3D fisik: lipatan dan ukuran asli tidak dihitung.
 
 ## Supabase
 
@@ -28,7 +30,7 @@ sudah terisi di `config.js`. Website memakai Supabase Auth (daftar/masuk
 email+kata sandi) dan REST langsung dari browser, tanpa SDK.
 
 Bila tabel masih kosong atau database belum terjangkau, halaman utama
-menampilkan toko contoh fiktif sebagai cadangan. Begitu ada toko sungguhan
+menampilkan satu toko contoh (Arunika Fashion) sebagai cadangan. Begitu ada toko sungguhan
 di database, yang tampil hanya toko sungguhan itu.
 
 ## Foto produk contoh

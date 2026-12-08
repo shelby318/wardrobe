@@ -30,3 +30,20 @@ email+kata sandi) dan REST langsung dari browser, tanpa SDK.
 Bila tabel masih kosong atau database belum terjangkau, halaman utama
 menampilkan toko contoh fiktif sebagai cadangan. Begitu ada toko sungguhan
 di database, yang tampil hanya toko sungguhan itu.
+
+## Foto produk contoh
+
+Toko contoh **Arunika Fashion** memakai 8 foto pakaian asli (bukan
+ilustrasi) di `assets/`: etalase dan slide memakai `assets/<nama>.jpg`,
+cermin kamera memakai versi latar transparan `assets/<nama>-cut.webp`
+agar pakaian menempel mengikuti badan, bukan kotak foto. Sumber foto
+(halaman produk asal, diakses 8 Des 2026):
+
+- `kemeja-biru` — https://www.davidjones.com/product/swims-amalfi-long-sleeve-italian-linen-shirt-27106639?nav=962905
+- `gaun-pink` — https://www.shein.se/Balabala-Girls'-Jacket,-Children's-Spring/Young-Girls-Clothing-c-2058.html
+- `kulot-krem` — https://www.glami.lv/about-you/about-you-klasiskas-bikses-sanja-bess-4973587/
+- `jaket-denim` — https://www.preen.com.ar/shop/
+- `kemeja-batik` — https://batikartora.com/ (foto produk kemeja batik)
+- `tunik-sage` — https://www.walmart.com/ (foto produk tunik sage)
+- `kaos-ungu` — https://www.viptrois.com/mens-oversized-cotton-tshirt-unisex-breathable-relaxed-fit/dp/33231067
+- `cargo-hitam` — https://www.senser.net/products/senserads-aad713d1-fca2-4f72-8cdf-76c8a2af5980/196/carhartt-wip-logo-patch-cargo-trousers-409276782911488

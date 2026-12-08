@@ -56,7 +56,7 @@ button{cursor:pointer}
 .ring{position:absolute;left:50%;top:48%;width:220px;height:300px;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
 .item{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;transform-style:preserve-3d}
 .item .garment{width:210px;height:285px;filter:drop-shadow(0 28px 22px rgba(50,70,100,.28));animation:float 3.8s ease-in-out infinite}
-.item img{width:205px;height:275px;object-fit:cover;border-radius:46% 46% 22px 22px/18% 18% 22px 22px;box-shadow:0 28px 30px rgba(50,70,100,.28)}
+.item img{width:185px;height:255px;object-fit:contain;filter:drop-shadow(0 28px 22px rgba(50,70,100,.30));animation:float 3.8s ease-in-out infinite}
 .shadow{position:absolute;left:50%;bottom:42px;width:230px;height:34px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(60,50,40,.32),transparent 68%);filter:blur(4px);z-index:2}
 .controls{position:relative;z-index:6;display:flex;justify-content:center;gap:10px;align-items:center;padding:0 14px}
 .arrow{width:52px;height:52px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;font-size:26px;font-weight:900;box-shadow:0 10px 24px rgba(51,85,120,.18)}
@@ -200,13 +200,13 @@ function garment(type,color,cls='garment'){
 }
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0')}
 const seed=[
- {id:'arunika',name:'Arunika Fashion',desc:'Baju harian warna cerah untuk semua usia',color:'#ff5a76',wa:'',shop:'https://shopee.co.id',products:[['Kemeja Linen Biru',149000,'shirt','#38bdf8','Adem, potongan santai'],['Gaun Senja',219000,'dress','#fb7185','Jatuh lembut, cocok acara sore'],['Celana Kulot Krem',129000,'pants','#d6b48c','Pinggang karet, longgar'],['Jaket Denim Muda',249000,'jacket','#60a5fa','Denim ringan tidak kaku']]},
+ {id:'arunika',name:'Arunika Fashion',desc:'8 foto pakaian asli — geser untuk memilih, coba di cermin',color:'#ff5a76',wa:'',shop:'https://shopee.co.id',products:[['Kemeja Linen Biru',149000,'shirt','#38bdf8','Foto asli · adem, potongan santai','kemeja-biru'],['Gaun Pink',219000,'dress','#fb7185','Foto asli · jatuh lembut, cocok acara sore','gaun-pink'],['Celana Kulot Krem',129000,'pants','#d6b48c','Foto asli · pinggang tinggi, longgar','kulot-krem'],['Jaket Denim',249000,'jacket','#60a5fa','Foto asli · denim klasik','jaket-denim'],['Kemeja Batik',189000,'shirt','#d97706','Foto asli · batik lengan panjang','kemeja-batik'],['Tunik Sage',169000,'dress','#5eead4','Foto asli · longgar dan adem','tunik-sage'],['Kaos Oversize Ungu',99000,'shirt','#a78bfa','Foto asli · oversize kekinian','kaos-ungu'],['Cargo Hitam',179000,'pants','#334155','Foto asli · banyak kantong','cargo-hitam']]},
  {id:'batik-nusaraya',name:'Batik Nusaraya',desc:'Batik modern untuk kerja dan acara',color:'#b45309',wa:'',shop:'https://www.tokopedia.com',products:[['Kemeja Batik Mega',189000,'shirt','#d97706','Motif mega mendung modern'],['Gaun Batik Parang',279000,'dress','#92400e','Elegan untuk kondangan'],['Celana Batik Cokelat',159000,'pants','#78350f','Nyaman seharian'],['Outer Batik',229000,'jacket','#f59e0b','Lapisan luar ringan']]},
  {id:'hijab-ayu',name:'Ayu Modest',desc:'Busana muslim sopan dan anggun',color:'#0f766e',wa:'',shop:'https://shopee.co.id',products:[['Tunik Sage',169000,'shirt','#5eead4','Longgar dan adem'],['Gamis Zamrud',299000,'dress','#0f766e','Jatuh rapi, tidak menerawang'],['Rok Celana Mint',139000,'pants','#99f6e4','Bebas bergerak'],['Cardigan Rajut',199000,'jacket','#14b8a6','Hangat untuk ruangan AC']]},
  {id:'street-urban',name:'Urban Street',desc:'Streetwear anak muda, warna berani',color:'#4f46e5',wa:'',shop:'https://www.tokopedia.com',products:[['Kaos Oversize Ungu',99000,'shirt','#a78bfa','Oversize kekinian'],['Cargo Hitam',179000,'pants','#334155','Banyak kantong'],['Hoodie Indigo',219000,'jacket','#6366f1','Fleece lembut'],['Kemeja Kotak Merah',159000,'shirt','#ef4444','Flanel hangat']]},
  {id:'anak-ceria',name:'Anak Ceria',desc:'Pakaian anak lembut dan ceria',color:'#f59e0b',wa:'',shop:'https://shopee.co.id',products:[['Kaos Pelangi Anak',69000,'shirt','#facc15','Katun lembut'],['Gaun Pesta Kecil',129000,'dress','#f9a8d4','Untuk acara spesial'],['Celana Jeans Anak',99000,'pants','#3b82f6','Karet pinggang'],['Jaket Anak Kuning',119000,'jacket','#fbbf24','Hangat dan ringan']]},
  {id:'olahraga-fit',name:'Fit Active',desc:'Pakaian olahraga ringan dan lentur',color:'#059669',wa:'',shop:'https://www.tokopedia.com',products:[['Jersey Lari Hijau',119000,'shirt','#34d399','Cepat kering'],['Legging Sport',109000,'pants','#111827','Lentur empat arah'],['Jaket Training',189000,'jacket','#065f46','Ringan untuk pagi hari'],['Tank Dress Sport',149000,'dress','#6ee7b7','Untuk latihan santai']]}
-].map(s=>({...s,products:s.products.map((p,i)=>({id:s.id+'-'+i,name:p[0],price:p[1],type:p[2],color:p[3],desc:p[4]}))}));
+].map(s=>({...s,products:s.products.map((p,i)=>({id:s.id+'-'+i,name:p[0],price:p[1],type:p[2],color:p[3],desc:p[4],photo:p[5]?'assets/'+p[5]+'.jpg':'',cut:p[5]?'assets/'+p[5]+'-cut.webp':''}))}));
 /* Supabase: Auth + REST tabel stores/products (lihat schema.sql).
    Bila database masih kosong / belum terjangkau, tampilkan toko contoh fiktif. */
 const SB=window.WARDROBE_SUPABASE||{};
@@ -299,8 +299,8 @@ function renderRing(){
     $('#productPrice').textContent='';$('#productDesc').textContent='Pemilik toko belum menambahkan produk.';
     $('#dots').innerHTML='';return;
   }
-  const step=360/Math.max(ps.length,1), radius=Math.max(210,ps.length*58);
-  $('#ring').innerHTML=ps.map((p,i)=>`<div class="item" style="transform:rotateY(${i*step}deg) translateZ(${radius}px)">${p.photo?`<img src="${p.photo}" alt="${esc(p.name)}">`:garment(p.type,p.color)}</div>`).join('');
+  const step=360/Math.max(ps.length,1), radius=Math.min(265,Math.max(210,ps.length*42));
+  $('#ring').innerHTML=ps.map((p,i)=>`<div class="item" style="transform:rotateY(${i*step}deg) translateZ(${radius}px)">${(p.cut||p.photo)?`<img src="${p.cut||p.photo}" alt="${esc(p.name)}">`:garment(p.type,p.color)}</div>`).join('');
   $('#ring').style.transform=`translate(-50%,-50%) rotateY(${angle}deg)`;
   const p=ps[index];
   $('#productName').textContent=p.name; $('#productPrice').textContent=rupiah(p.price); $('#productDesc').textContent=p.desc||'';
@@ -408,8 +408,8 @@ $('#productForm').onsubmit=async e=>{
   finally{busy(form,false)}
 };
 /* Cermin kamera + pose */
-let stream=null,poseLandmarker=null,raf=null,lastPose=null,photoImg=null;
-$('#tryBtn').onclick=()=>{const p=currentStore.products[index];if(!p)return toast('Belum ada produk untuk dicoba.');openModal('#mirrorModal');photoImg=null;if(p.photo){photoImg=new Image();photoImg.crossOrigin='anonymous';photoImg.src=p.photo}$('#poseBadge').textContent='● '+p.name+' · '+rupiah(p.price)};
+let stream=null,poseLandmarker=null,raf=null,lastPose=null,photoImg=null,photoIsCut=false;
+$('#tryBtn').onclick=()=>{const p=currentStore.products[index];if(!p)return toast('Belum ada produk untuk dicoba.');openModal('#mirrorModal');photoImg=null;photoIsCut=!!p.cut;if(p.cut||p.photo){photoImg=new Image();photoImg.src=p.cut||p.photo}$('#poseBadge').textContent='● '+p.name+' · '+rupiah(p.price)};
 async function loadPose(){
   if(poseLandmarker)return true;
   try{
@@ -438,6 +438,7 @@ $('#stopCamBtn').onclick=stopCam;
 function drawGarment(ctx,p,cx,cy,w,h,rot){
   ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
   if(photoImg&&photoImg.complete&&photoImg.naturalWidth){
+    if(photoIsCut){const sc=Math.min(w/photoImg.naturalWidth,h/photoImg.naturalHeight),dw=photoImg.naturalWidth*sc,dh=photoImg.naturalHeight*sc;ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=16;ctx.shadowOffsetY=8;ctx.drawImage(photoImg,-dw/2,-dh/2,dw,dh);ctx.restore();return}
     ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,28);ctx.clip();ctx.drawImage(photoImg,-w/2,-h/2,w,h);ctx.restore();return;
   }
   const u=w/200;ctx.scale(u,u);ctx.translate(-100,-130);

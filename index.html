@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wardrobe — Mal Pajangan Pakaian 3D</title>
+<meta name="description" content="Jelajahi toko pajangan pakaian 3D, lihat harga, hubungi toko, dan coba pakaian di cermin kamera real time.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033;background:#eef6ff}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:50;display:flex;gap:10px;align-items:center;padding:12px 16px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border-bottom:1px solid #dbe7f5}
+.logo{font-weight:900;font-size:24px;letter-spacing:-.5px}.logo span{color:#ff5a76}
+.tag{font-size:12px;color:#64748b}
+.spacer{flex:1}
+.search{border:1px solid #cbd5e1;border-radius:999px;padding:10px 14px;min-width:0;width:min(280px,42vw);background:#fff}
+.btn{border:0;border-radius:999px;padding:11px 16px;font-weight:800;background:#172033;color:#fff;box-shadow:0 8px 20px rgba(23,32,51,.18)}
+.btn.pink{background:linear-gradient(135deg,#ff5a76,#ff8a5b)}
+.btn.light{background:#fff;color:#172033;border:1px solid #cbd5e1;box-shadow:none}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.hero{position:relative;overflow:hidden;padding:34px 16px 10px;background:linear-gradient(180deg,#dff2ff 0,#f7fbff 58%,#ffeef2 100%)}
+.hero h1{margin:0 auto;max-width:850px;text-align:center;font-size:clamp(32px,7vw,64px);line-height:.98;letter-spacing:-2px}
+.hero p{text-align:center;color:#52627a;max-width:680px;margin:14px auto 6px;font-size:clamp(15px,2.5vw,18px)}
+.mall{position:relative;max-width:1180px;margin:26px auto 0;padding:28px 10px 74px;perspective:1100px}
+.mall:before{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:150px;background:linear-gradient(180deg,#fff,#d9e9f7);transform:rotateX(62deg);transform-origin:bottom;border-top:4px solid #fff;box-shadow:0 -20px 50px rgba(80,130,180,.15)}
+.ceiling{position:absolute;inset:0 4% auto;height:90px;background:repeating-linear-gradient(90deg,transparent 0 90px,rgba(255,255,255,.9) 90px 96px),linear-gradient(180deg,rgba(255,255,255,.95),transparent);border-radius:0 0 50% 50%;pointer-events:none}
+.stores{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;transform-style:preserve-3d}
+.store{border:0;text-align:left;padding:0;background:transparent;transform-style:preserve-3d;transition:transform .35s}
+.store:hover{transform:translateY(-8px) rotateY(-3deg)}
+.facade{position:relative;overflow:hidden;border-radius:22px 22px 12px 12px;background:linear-gradient(180deg,#fff,#f4f8fc);border:1px solid #d7e5f2;box-shadow:18px 24px 38px rgba(51,85,120,.20),inset 0 0 0 6px #fff;min-height:330px}
+.facade:before,.facade:after{content:"";position:absolute;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(100,140,180,.18),transparent)}
+.facade:before{left:0}.facade:after{right:0;transform:scaleX(-1)}
+.sign{margin:16px 18px 0;padding:12px;border-radius:14px;color:#fff;text-align:center;font-weight:900;font-size:20px;letter-spacing:.2px;box-shadow:0 10px 22px rgba(0,0,0,.16)}
+.awning{height:34px;margin:14px 14px 0;border-radius:8px 8px 18px 18px;background:repeating-linear-gradient(90deg,var(--c) 0 34px,#fff 34px 68px);box-shadow:0 12px 16px rgba(0,0,0,.14);transform:perspective(300px) rotateX(18deg)}
+.window{margin:18px 20px 14px;height:150px;border-radius:16px;background:linear-gradient(160deg,#eaf8ff,#fff7e8);border:5px solid #e2edf7;display:flex;align-items:flex-end;justify-content:center;gap:4px;overflow:hidden;position:relative}
+.window:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.65) 45%,transparent 60%)}
+.window svg{width:74px;height:128px;filter:drop-shadow(0 12px 10px rgba(0,0,0,.18));animation:float 3.4s ease-in-out infinite}
+.window svg:nth-child(2){animation-delay:-1.2s;width:86px;height:142px}
+.window svg:nth-child(3){animation-delay:-2.1s}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+.store-meta{padding:0 20px 18px;color:#52627a;font-size:14px}
+.store-meta b{color:#172033}
+.price-from{color:#e11d48;font-weight:900}
+.section{max-width:1180px;margin:auto;padding:26px 16px 50px}
+.note{background:#fff;border:1px solid #dbe7f5;border-radius:18px;padding:16px;color:#52627a}
+.view{display:none}.view.active{display:block}
+.room{position:relative;overflow:hidden;border-radius:28px;min-height:640px;background:linear-gradient(180deg,#eaf7ff 0 58%,#f7e8d8 58% 100%);border:1px solid #d7e5f2;box-shadow:0 24px 60px rgba(51,85,120,.18);perspective:1200px}
+.room:before{content:"";position:absolute;left:-20%;right:-20%;bottom:-90px;height:330px;background:repeating-linear-gradient(90deg,rgba(180,130,80,.16) 0 2px,transparent 2px 110px),linear-gradient(180deg,#fff4e5,#ecd3b5);transform:rotateX(64deg);transform-origin:bottom}
+.room:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.95),transparent 34%),linear-gradient(90deg,rgba(120,170,220,.16),transparent 22%,transparent 78%,rgba(120,170,220,.16));pointer-events:none}
+.room-head{position:relative;z-index:5;text-align:center;padding:24px 16px 0}
+.room-head h2{margin:4px 0;font-size:clamp(30px,6vw,52px);letter-spacing:-1.5px}
+.room-head p{color:#52627a;margin:4px}
+.stage{position:relative;z-index:3;height:390px;transform-style:preserve-3d;touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+.ring{position:absolute;left:50%;top:48%;width:220px;height:300px;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.item{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;transform-style:preserve-3d}
+.item .garment{width:210px;height:285px;filter:drop-shadow(0 28px 22px rgba(50,70,100,.28));animation:float 3.8s ease-in-out infinite}
+.item img{width:205px;height:275px;object-fit:cover;border-radius:46% 46% 22px 22px/18% 18% 22px 22px;box-shadow:0 28px 30px rgba(50,70,100,.28)}
+.shadow{position:absolute;left:50%;bottom:42px;width:230px;height:34px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(60,50,40,.32),transparent 68%);filter:blur(4px);z-index:2}
+.controls{position:relative;z-index:6;display:flex;justify-content:center;gap:10px;align-items:center;padding:0 14px}
+.arrow{width:52px;height:52px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;font-size:26px;font-weight:900;box-shadow:0 10px 24px rgba(51,85,120,.18)}
+.product-card{position:relative;z-index:6;max-width:760px;margin:16px auto 24px;background:rgba(255,255,255,.94);border:1px solid #dbe7f5;border-radius:22px;padding:18px;text-align:center;box-shadow:0 18px 40px rgba(51,85,120,.16)}
+.product-card h3{margin:0;font-size:26px}.price{font-size:28px;font-weight:950;color:#e11d48;margin:6px}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.actions a{text-decoration:none}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:12px}.dot{width:9px;height:9px;border-radius:50%;background:#cbd5e1}.dot.on{background:#ff5a76;transform:scale(1.25)}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.62);display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal.open{display:flex}
+.sheet{background:#fff;width:min(720px,100vw);overflow-x:hidden;max-height:94dvh;overflow:auto;border-radius:26px 26px 0 0;padding:22px}
+@media(min-width:700px){.modal{align-items:center;padding:20px}.sheet{border-radius:26px}}
+.sheet h2{margin:0 0 6px;font-size:30px;letter-spacing:-.8px}.muted{color:#64748b}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+.field label{font-weight:800;font-size:13px;color:#475569}
+.field input,.field select,.field textarea{border:1px solid #cbd5e1;border-radius:13px;padding:12px;background:#fff;width:100%}
+.mirror-wrap{position:relative;background:#0f172a;border-radius:22px;overflow:hidden;aspect-ratio:3/4;width:min(100%,51dvh);margin:auto}
+.mirror-wrap video,.mirror-wrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror-wrap video{transform:scaleX(-1)}
+.badge{position:absolute;z-index:3;left:12px;top:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:7px 11px;font-weight:900;font-size:12px}
+.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.sliders label{font-size:12px;font-weight:800;color:#475569;min-width:0}.sliders input{width:100%}
+.toast{position:fixed;z-index:200;left:50%;bottom:22px;transform:translate(-50%,80px);background:#172033;color:#fff;padding:13px 18px;border-radius:999px;font-weight:800;transition:.3s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+footer{padding:28px 16px 44px;text-align:center;color:#64748b}
+@media(max-width:640px){.tag{display:none}.search{display:none}.form{grid-template-columns:1fr}.room{min-height:620px}.stage{height:360px}.ring{width:190px}.item .garment{width:185px;height:255px}.top{padding:10px 12px}.btn{padding:10px 13px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><div class="logo">Ward<span>robe</span></div><div class="tag">Mal pajangan pakaian 3D</div></div>
+  <div class="spacer"></div>
+  <input class="search" id="search" placeholder="Cari toko atau pakaian…">
+  <button class="btn light" id="loginBtn">Masuk</button>
+  <button class="btn pink" id="createBtn">Buat Toko</button>
+</header>
+
+<main id="mallView" class="view active">
+  <section class="hero">
+    <h1>Jalan-jalan di mal pakaian, dari HP-mu.</h1>
+    <p>Setiap etalase adalah toko pajangan. Masuk, geser pakaian 3D-nya, lihat harga, lalu hubungi toko atau buka link olshop-nya. Tidak ada transaksi di sini.</p>
+    <div class="mall"><div class="ceiling"></div><div class="stores" id="stores"></div></div>
+  </section>
+  <section class="section"><div class="note"><b>Punya toko pakaian?</b> Buat etalase pajanganmu sendiri, tampilkan produk dan harga, lalu arahkan pembeli ke kontak atau link olshop tokomu.</div></section>
+</main>
+
+<main id="storeView" class="view">
+  <section class="section">
+    <button class="btn light" id="backBtn">← Kembali ke mal</button>
+    <div class="room" style="margin-top:14px">
+      <div class="room-head"><div class="muted">TOKO PAJANGAN</div><h2 id="storeName"></h2><p id="storeDesc"></p></div>
+      <div class="stage" id="stage"><div class="ring" id="ring"></div></div>
+      <div class="shadow"></div>
+      <div class="controls"><button class="arrow" id="prevBtn" aria-label="Sebelumnya">‹</button><div class="muted"><b>Geser</b> pakaian 3D</div><button class="arrow" id="nextBtn" aria-label="Berikutnya">›</button></div>
+      <div class="product-card">
+        <h3 id="productName"></h3><div class="price" id="productPrice"></div><div class="muted" id="productDesc"></div>
+        <div class="actions">
+          <button class="btn pink" id="tryBtn">🪞 Coba di Cermin</button>
+          <a class="btn light" id="contactBtn" target="_blank" rel="noopener">Hubungi Toko</a>
+          <a class="btn" id="shopBtn" target="_blank" rel="noopener">Buka Link Olshop</a>
+          <button class="btn light" id="addProductBtn" style="display:none">+ Tambah Produk</button>
+        </div>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="createModal"><div class="sheet">
+  <h2>Buat toko pajangan</h2><p class="muted">Akun pemilik toko dibuat di perangkat ini untuk versi pertama. Produk hanya dipajang; pembelian lewat kontak/link olshop tokomu.</p>
+  <form class="form" id="createForm">
+    <div class="field"><label>Email pemilik</label><input required type="email" name="email" autocomplete="email"></div>
+    <div class="field"><label>Kata sandi</label><input required type="password" name="password" minlength="6" autocomplete="new-password"></div>
+    <div class="field"><label>Nama toko</label><input required name="store" maxlength="40" placeholder="Mis. Arunika Fashion"></div>
+    <div class="field"><label>Warna etalase</label><input type="color" name="color" value="#ff5a76"></div>
+    <div class="field full"><label>Deskripsi toko</label><input name="desc" maxlength="90" placeholder="Pakaian harian, batik, dan busana muslim"></div>
+    <div class="field"><label>Nomor WhatsApp toko</label><input name="wa" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
+    <div class="field"><label>Link olshop</label><input name="shop" type="url" placeholder="https://…"></div>
+    <div class="field"><label>Produk pertama</label><input required name="product" maxlength="50" placeholder="Kemeja linen biru"></div>
+    <div class="field"><label>Harga (Rp)</label><input required name="price" type="number" min="0" step="500" placeholder="149000"></div>
+    <div class="field"><label>Jenis pakaian</label><select name="type"><option value="shirt">Baju / kemeja</option><option value="dress">Gaun</option><option value="pants">Celana</option><option value="jacket">Jaket</option></select></div>
+    <div class="field"><label>Warna pakaian</label><input type="color" name="pcolor" value="#38bdf8"></div>
+    <div class="field full"><label>Foto produk (opsional)</label><input type="file" name="photo" accept="image/*"></div>
+    <div class="field full"><button class="btn pink">Buat Toko Saya</button></div>
+  </form>
+  <p><button class="btn light" data-close>Tutup</button></p>
+</div></div>
+
+<div class="modal" id="loginModal"><div class="sheet">
+  <h2>Masuk pemilik toko</h2><p class="muted">Untuk akun yang dibuat di perangkat ini.</p>
+  <form class="form" id="loginForm">
+    <div class="field full"><label>Email</label><input required type="email" name="email"></div>
+    <div class="field full"><label>Kata sandi</label><input required type="password" name="password"></div>
+    <div class="field full"><button class="btn pink">Masuk</button></div>
+  </form><p><button class="btn light" data-close>Tutup</button></p>
+</div></div>
+
+<div class="modal" id="productModal"><div class="sheet">
+  <h2>Tambah produk</h2>
+  <form class="form" id="productForm">
+    <div class="field"><label>Nama produk</label><input required name="product" maxlength="50"></div>
+    <div class="field"><label>Harga (Rp)</label><input required name="price" type="number" min="0" step="500"></div>
+    <div class="field"><label>Jenis</label><select name="type"><option value="shirt">Baju / kemeja</option><option value="dress">Gaun</option><option value="pants">Celana</option><option value="jacket">Jaket</option></select></div>
+    <div class="field"><label>Warna</label><input type="color" name="pcolor" value="#a78bfa"></div>
+    <div class="field full"><label>Deskripsi</label><input name="desc" maxlength="90"></div>
+    <div class="field full"><label>Foto produk (opsional)</label><input type="file" name="photo" accept="image/*"></div>
+    <div class="field full"><button class="btn pink">Pajang Produk</button></div>
+  </form><p><button class="btn light" data-close>Tutup</button></p>
+</div></div>
+
+<div class="modal" id="mirrorModal"><div class="sheet">
+  <h2>Cermin kamar ganti</h2>
+  <p class="muted" id="mirrorInfo">Kamera real time — bukan foto. Pakaian digambar mengikuti pose badan sebisa teknologi browser; hasil terbaik bila badan terlihat dari kepala sampai pinggang, cahaya terang.</p>
+  <div class="mirror-wrap"><video id="cam" playsinline muted></video><canvas id="overlay"></canvas><div class="badge" id="poseBadge">● KAMERA LANGSUNG</div></div>
+  <div class="sliders">
+    <label>Ukuran<input type="range" id="sizeRange" min="70" max="140" value="100"></label>
+    <label>Geser ↔<input type="range" id="xRange" min="-80" max="80" value="0"></label>
+    <label>Geser ↕<input type="range" id="yRange" min="-80" max="80" value="0"></label>
+  </div>
+  <div class="actions"><button class="btn pink" id="startCamBtn">Nyalakan Kamera</button><button class="btn light" id="stopCamBtn">Matikan & Tutup</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<footer>Wardrobe — etalase pajangan pakaian. Pembelian dilakukan langsung ke toko melalui kontak/link olshop masing-masing.</footer>
+
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function garment(type,color,cls='garment'){
+  const dark=shade(color,-28), light=shade(color,28);
+  const paths={
+    shirt:`<path d="M70 28 L38 42 L18 92 L48 104 L48 232 Q100 246 152 232 L152 104 L182 92 L162 42 L130 28 Q100 52 70 28Z"/><path d="M70 28 Q100 52 130 28 Q118 66 100 66 Q82 66 70 28" fill="${dark}"/><path d="M100 66 V238" stroke="${dark}" stroke-width="4"/><circle cx="100" cy="96" r="4" fill="#fff"/><circle cx="100" cy="126" r="4" fill="#fff"/><circle cx="100" cy="156" r="4" fill="#fff"/>`,
+    dress:`<path d="M72 24 Q100 48 128 24 L140 86 L176 232 Q100 252 24 232 L60 86Z"/><path d="M60 92 Q100 108 140 92 L146 116 Q100 132 54 116Z" fill="${dark}"/><path d="M72 24 Q100 48 128 24 Q116 58 100 58 Q84 58 72 24" fill="${light}"/>`,
+    pants:`<path d="M52 26 H148 L160 238 H116 L100 108 L84 238 H40Z"/><rect x="52" y="26" width="96" height="24" fill="${dark}"/><path d="M100 50 V104" stroke="${dark}" stroke-width="5"/><path d="M58 62 Q78 78 84 62 M142 62 Q122 78 116 62" stroke="${dark}" stroke-width="5" fill="none"/>`,
+    jacket:`<path d="M68 26 L34 44 L22 150 L50 156 L52 236 H148 L150 156 L178 150 L166 44 L132 26 L100 76Z"/><path d="M68 26 L100 76 L132 26 L118 18 H82Z" fill="${dark}"/><path d="M100 76 V236" stroke="#fff" stroke-width="5"/><rect x="62" y="176" width="28" height="22" rx="4" fill="${dark}"/><rect x="110" y="176" width="28" height="22" rx="4" fill="${dark}"/>`
+  };
+  return `<svg class="${cls}" viewBox="0 0 200 260" aria-hidden="true"><defs><linearGradient id="g${Math.random().toString(36).slice(2,8)}" x1="0" x2="1"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs><g fill="${color}">${paths[type]||paths.shirt}</g></svg>`;
+}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=(n>>16)+amt,g=((n>>8)&255)+amt,b=(n&255)+amt;r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0')}
+const seed=[
+ {id:'arunika',name:'Arunika Fashion',desc:'Baju harian warna cerah untuk semua usia',color:'#ff5a76',wa:'',shop:'https://shopee.co.id',products:[['Kemeja Linen Biru',149000,'shirt','#38bdf8','Adem, potongan santai'],['Gaun Senja',219000,'dress','#fb7185','Jatuh lembut, cocok acara sore'],['Celana Kulot Krem',129000,'pants','#d6b48c','Pinggang karet, longgar'],['Jaket Denim Muda',249000,'jacket','#60a5fa','Denim ringan tidak kaku']]},
+ {id:'batik-nusaraya',name:'Batik Nusaraya',desc:'Batik modern untuk kerja dan acara',color:'#b45309',wa:'',shop:'https://www.tokopedia.com',products:[['Kemeja Batik Mega',189000,'shirt','#d97706','Motif mega mendung modern'],['Gaun Batik Parang',279000,'dress','#92400e','Elegan untuk kondangan'],['Celana Batik Cokelat',159000,'pants','#78350f','Nyaman seharian'],['Outer Batik',229000,'jacket','#f59e0b','Lapisan luar ringan']]},
+ {id:'hijab-ayu',name:'Ayu Modest',desc:'Busana muslim sopan dan anggun',color:'#0f766e',wa:'',shop:'https://shopee.co.id',products:[['Tunik Sage',169000,'shirt','#5eead4','Longgar dan adem'],['Gamis Zamrud',299000,'dress','#0f766e','Jatuh rapi, tidak menerawang'],['Rok Celana Mint',139000,'pants','#99f6e4','Bebas bergerak'],['Cardigan Rajut',199000,'jacket','#14b8a6','Hangat untuk ruangan AC']]},
+ {id:'street-urban',name:'Urban Street',desc:'Streetwear anak muda, warna berani',color:'#4f46e5',wa:'',shop:'https://www.tokopedia.com',products:[['Kaos Oversize Ungu',99000,'shirt','#a78bfa','Oversize kekinian'],['Cargo Hitam',179000,'pants','#334155','Banyak kantong'],['Hoodie Indigo',219000,'jacket','#6366f1','Fleece lembut'],['Kemeja Kotak Merah',159000,'shirt','#ef4444','Flanel hangat']]},
+ {id:'anak-ceria',name:'Anak Ceria',desc:'Pakaian anak lembut dan ceria',color:'#f59e0b',wa:'',shop:'https://shopee.co.id',products:[['Kaos Pelangi Anak',69000,'shirt','#facc15','Katun lembut'],['Gaun Pesta Kecil',129000,'dress','#f9a8d4','Untuk acara spesial'],['Celana Jeans Anak',99000,'pants','#3b82f6','Karet pinggang'],['Jaket Anak Kuning',119000,'jacket','#fbbf24','Hangat dan ringan']]},
+ {id:'olahraga-fit',name:'Fit Active',desc:'Pakaian olahraga ringan dan lentur',color:'#059669',wa:'',shop:'https://www.tokopedia.com',products:[['Jersey Lari Hijau',119000,'shirt','#34d399','Cepat kering'],['Legging Sport',109000,'pants','#111827','Lentur empat arah'],['Jaket Training',189000,'jacket','#065f46','Ringan untuk pagi hari'],['Tank Dress Sport',149000,'dress','#6ee7b7','Untuk latihan santai']]}
+].map(s=>({...s,products:s.products.map((p,i)=>({id:s.id+'-'+i,name:p[0],price:p[1],type:p[2],color:p[3],desc:p[4]}))}));
+let local={stores:[],users:{},session:null};
+try{local={...local,...JSON.parse(localStorage.getItem('wardrobe_v1')||'{}')}}catch(e){}
+let stores=[...seed,...(local.stores||[])];
+let currentStore=null,index=0,angle=0;
+function save(){localStorage.setItem('wardrobe_v1',JSON.stringify(local))}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
+function renderStores(){
+  const q=($('#search').value||'').toLowerCase();
+  const list=stores.filter(s=>!q||s.name.toLowerCase().includes(q)||s.products.some(p=>p.name.toLowerCase().includes(q)));
+  $('#stores').innerHTML=list.length?list.map(s=>{
+    const min=Math.min(...s.products.map(p=>p.price));
+    return `<button class="store" data-store="${esc(s.id)}"><div class="facade" style="--c:${esc(s.color)}">
+      <div class="sign" style="background:${esc(s.color)}">${esc(s.name)}</div><div class="awning"></div>
+      <div class="window">${s.products.slice(0,3).map(p=>p.photo?`<img src="${p.photo}" alt="" style="width:78px;height:132px;object-fit:cover;border-radius:12px">`:garment(p.type,p.color,'')).join('')}</div>
+      <div class="store-meta"><b>${s.products.length} produk dipajang</b><br>${esc(s.desc||'')}<br>Mulai <span class="price-from">${rupiah(min)}</span> · Ketuk untuk masuk →</div>
+    </div></button>`}).join(''):'<div class="note">Toko tidak ditemukan.</div>';
+  $$('[data-store]').forEach(b=>b.onclick=()=>openStore(b.dataset.store));
+}
+function openStore(id){
+  currentStore=stores.find(s=>s.id===id); if(!currentStore)return;
+  index=0; angle=0;
+  $('#mallView').classList.remove('active'); $('#storeView').classList.add('active');
+  $('#storeName').textContent=currentStore.name; $('#storeDesc').textContent=currentStore.desc||'';
+  const wa=(currentStore.wa||'').replace(/\D/g,'').replace(/^0/,'62');
+  const c=$('#contactBtn'); if(wa){c.href='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo '+currentStore.name+', saya lihat pajangan di Wardrobe dan ingin bertanya tentang produknya.');c.style.display=''}else c.style.display='none';
+  const sh=$('#shopBtn'); if(currentStore.shop){sh.href=currentStore.shop;sh.style.display=''}else sh.style.display='none';
+  $('#addProductBtn').style.display=(local.session&&currentStore.owner===local.session)?'':'none';
+  renderRing(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderRing(){
+  const ps=currentStore.products, step=360/Math.max(ps.length,1), radius=Math.max(210,ps.length*58);
+  $('#ring').innerHTML=ps.map((p,i)=>`<div class="item" style="transform:rotateY(${i*step}deg) translateZ(${radius}px)">${p.photo?`<img src="${p.photo}" alt="${esc(p.name)}">`:garment(p.type,p.color)}</div>`).join('');
+  $('#ring').style.transform=`translate(-50%,-50%) rotateY(${angle}deg)`;
+  const p=ps[index];
+  $('#productName').textContent=p.name; $('#productPrice').textContent=rupiah(p.price); $('#productDesc').textContent=p.desc||'';
+  $('#dots').innerHTML=ps.map((_,i)=>`<span class="dot ${i===index?'on':''}"></span>`).join('');
+}
+function move(dir){
+  const n=currentStore.products.length; index=(index+dir+n)%n; angle-=dir*(360/n); renderRing();
+}
+$('#prevBtn').onclick=()=>move(-1); $('#nextBtn').onclick=()=>move(1);
+$('#backBtn').onclick=()=>{$('#storeView').classList.remove('active');$('#mallView').classList.add('active');renderStores()};
+$('#search').oninput=renderStores;
+let dragX=null;
+$('#stage').addEventListener('pointerdown',e=>dragX=e.clientX);
+$('#stage').addEventListener('pointerup',e=>{if(dragX===null)return;const d=e.clientX-dragX;dragX=null;if(Math.abs(d)>35)move(d<0?1:-1)});
+function openModal(id){$(id).classList.add('open')}
+function closeModals(){$$('.modal').forEach(m=>m.classList.remove('open'))}
+$$('[data-close]').forEach(b=>b.onclick=closeModals);
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='mirrorModal')closeModals()}));
+$('#createBtn').onclick=()=>openModal('#createModal');
+$('#loginBtn').onclick=()=>{
+  if(local.session){local.session=null;save();updateLogin();toast('Sudah keluar.');if(currentStore)openStore(currentStore.id)}
+  else openModal('#loginModal');
+};
+function updateLogin(){$('#loginBtn').textContent=local.session?'Keluar ('+local.session.split('@')[0]+')':'Masuk'}
+async function hash(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function readPhoto(file){return new Promise(res=>{
+  if(!file||!file.size)return res('');
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,700/img.width);c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82))};
+  img.onerror=()=>res(''); img.src=url;
+})}
+$('#createForm').onsubmit=async e=>{
+  e.preventDefault(); const f=new FormData(e.target), email=String(f.get('email')).trim().toLowerCase();
+  if(local.users[email])return toast('Email sudah terdaftar di perangkat ini. Silakan masuk.');
+  local.users[email]={pass:await hash(String(f.get('password')))};
+  const photo=await readPhoto(f.get('photo'));
+  const store={id:'toko-'+Date.now(),owner:email,name:String(f.get('store')).trim(),desc:String(f.get('desc')||''),color:String(f.get('color')),wa:String(f.get('wa')||''),shop:String(f.get('shop')||''),
+    products:[{id:'p-'+Date.now(),name:String(f.get('product')).trim(),price:Number(f.get('price')),type:String(f.get('type')),color:String(f.get('pcolor')),desc:'',photo}]};
+  local.stores.push(store); local.session=email; stores=[...seed,...local.stores]; save(); updateLogin(); closeModals(); renderStores(); openStore(store.id);
+  toast('Toko pajanganmu sudah jadi!');
+};
+$('#loginForm').onsubmit=async e=>{
+  e.preventDefault(); const f=new FormData(e.target), email=String(f.get('email')).trim().toLowerCase();
+  if(!local.users[email]||local.users[email].pass!==await hash(String(f.get('password'))))return toast('Email atau kata sandi salah.');
+  local.session=email;save();updateLogin();closeModals();toast('Selamat datang kembali!');
+};
+$('#addProductBtn').onclick=()=>openModal('#productModal');
+$('#productForm').onsubmit=async e=>{
+  e.preventDefault(); const f=new FormData(e.target), photo=await readPhoto(f.get('photo'));
+  const p={id:'p-'+Date.now(),name:String(f.get('product')).trim(),price:Number(f.get('price')),type:String(f.get('type')),color:String(f.get('pcolor')),desc:String(f.get('desc')||''),photo};
+  const ls=local.stores.find(s=>s.id===currentStore.id); if(!ls)return toast('Produk hanya bisa ditambah ke toko milikmu.');
+  ls.products.push(p); currentStore=ls; stores=[...seed,...local.stores]; save(); closeModals(); index=ls.products.length-1; angle=-index*(360/ls.products.length); renderRing(); toast('Produk sudah dipajang.');
+};
+/* Cermin kamera + pose */
+let stream=null,poseLandmarker=null,raf=null,lastPose=null,photoImg=null;
+$('#tryBtn').onclick=()=>{openModal('#mirrorModal');const p=currentStore.products[index];photoImg=null;if(p.photo){photoImg=new Image();photoImg.src=p.photo}$('#poseBadge').textContent='● '+p.name+' · '+rupiah(p.price)};
+async function loadPose(){
+  if(poseLandmarker)return true;
+  try{
+    let vision,base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    try{vision=await import(base+'/vision_bundle.mjs')}
+    catch(e){base='https://unpkg.com/@mediapipe/tasks-vision@0.10.14';vision=await import(base+'/vision_bundle.mjs')}
+    const files=await vision.FilesetResolver.forVisionTasks(base+'/wasm');
+    poseLandmarker=await vision.PoseLandmarker.createFromOptions(files,{
+      baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'GPU'},
+      runningMode:'VIDEO',numPoses:1});
+    return true;
+  }catch(e){console.warn('Pose tidak tersedia',e);return false}
+}
+$('#startCamBtn').onclick=async()=>{
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
+    const v=$('#cam'); v.srcObject=stream; await v.play();
+    $('#mirrorInfo').textContent='Kamera menyala. Memuat pelacak pose…';
+    const ok=await loadPose();
+    $('#mirrorInfo').textContent=ok?'Berdiri menghadap kamera. Pakaian mengikuti bahu dan pinggulmu secara real time. Atur ukuran bila perlu.':'Pelacak pose tidak termuat di perangkat ini. Pakaian tetap bisa digeser manual dengan pengatur di bawah.';
+    drawLoop();
+  }catch(e){toast('Kamera tidak bisa dinyalakan. Izinkan akses kamera di browser.')}
+};
+function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(raf)cancelAnimationFrame(raf);raf=null;closeModals()}
+$('#stopCamBtn').onclick=stopCam;
+function drawGarment(ctx,p,cx,cy,w,h,rot){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
+  if(photoImg&&photoImg.complete&&photoImg.naturalWidth){
+    ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,28);ctx.clip();ctx.drawImage(photoImg,-w/2,-h/2,w,h);ctx.restore();return;
+  }
+  const u=w/200;ctx.scale(u,u);ctx.translate(-100,-130);
+  ctx.fillStyle=p.color;ctx.strokeStyle=shade(p.color,-35);ctx.lineWidth=3;
+  const path=new Path2D({
+    shirt:'M70 28 L38 42 L18 92 L48 104 L48 232 Q100 246 152 232 L152 104 L182 92 L162 42 L130 28 Q100 52 70 28Z',
+    dress:'M72 24 Q100 48 128 24 L140 86 L176 232 Q100 252 24 232 L60 86Z',
+    pants:'M52 26 H148 L160 238 H116 L100 108 L84 238 H40Z',
+    jacket:'M68 26 L34 44 L22 150 L50 156 L52 236 H148 L150 156 L178 150 L166 44 L132 26 L100 76Z'
+  }[p.type]||'M70 28 L38 42 L18 92 L48 104 L48 232 Q100 246 152 232 L152 104 L182 92 L162 42 L130 28 Q100 52 70 28Z');
+  ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=18;ctx.shadowOffsetY=10;
+  ctx.fill(path);ctx.shadowBlur=0;ctx.stroke(path);
+  ctx.fillStyle='rgba(255,255,255,.20)';ctx.beginPath();ctx.ellipse(78,105,24,78,-.18,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawLoop(){
+  const v=$('#cam'),c=$('#overlay'),ctx=c.getContext('2d');
+  const step=()=>{
+    if(!stream)return;
+    const r=c.getBoundingClientRect(); if(c.width!==Math.round(r.width*2)){c.width=r.width*2;c.height=r.height*2}
+    ctx.clearRect(0,0,c.width,c.height);
+    let pose=null;
+    if(poseLandmarker&&v.readyState>=2){
+      try{const out=poseLandmarker.detectForVideo(v,performance.now());pose=out.landmarks&&out.landmarks[0]}catch(e){}
+    }
+    if(pose)lastPose=pose;
+    const p=currentStore.products[index], size=Number($('#sizeRange').value)/100;
+    const ox=Number($('#xRange').value)/100*c.width*.25, oy=Number($('#yRange').value)/100*c.height*.25;
+    if(lastPose){
+      const L=i=>({x:(1-lastPose[i].x)*c.width,y:lastPose[i].y*c.height});
+      const ls=L(11),rs=L(12),lh=L(23),rh=L(24);
+      const shoulderW=Math.abs(rs.x-ls.x), hipW=Math.abs(rh.x-lh.x);
+      const cx=(ls.x+rs.x)/2+ox, top=(ls.y+rs.y)/2, hipY=(lh.y+rh.y)/2;
+      const rot=Math.atan2(rs.y-ls.y,rs.x-ls.x);
+      if(p.type==='pants'){
+        const w=Math.max(hipW*1.55,c.width*.34)*size,h=Math.max((c.height-hipY)*.92,c.height*.34)*size;
+        drawGarment(ctx,p,(lh.x+rh.x)/2+ox,hipY+h/2-.02*c.height+oy,w,h,rot*.5);
+      }else{
+        const w=Math.max(shoulderW*1.72,c.width*.42)*size;
+        const h=(p.type==='dress'?Math.max(hipY-top,c.height*.28)*1.55:Math.max(hipY-top,c.height*.24)*1.18)*size;
+        drawGarment(ctx,p,cx,top+h/2-.03*c.height+oy,w,h,rot);
+      }
+      $('#poseBadge').textContent='● LIVE · mengikuti pose';
+    }else{
+      drawGarment(ctx,p,c.width/2+ox,c.height*.48+oy,c.width*.58*size,c.height*.52*size,0);
+      $('#poseBadge').textContent='● LIVE · atur manual';
+    }
+    raf=requestAnimationFrame(step);
+  };
+  step();
+}
+updateLogin(); renderStores();
+</script>
+</body>
+</html>

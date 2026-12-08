@@ -11,8 +11,8 @@ diarahkan ke kontak WhatsApp atau link olshop masing-masing toko.
 - Masuk toko: ruangan terang, pakaian melayang digeser sebagai slide 3D
   melingkar (bukan digantung, bukan kartu biasa).
 - Harga, tombol hubungi toko (WhatsApp), dan tombol link olshop.
-- Buat toko + akun pemilik + tambah produk + upload foto produk
-  (tersimpan lokal di perangkat pada versi pertama).
+- Buat toko + akun pemilik (Supabase Auth) + tambah produk + upload foto
+  produk ke bucket `product-photos`; toko terlihat semua pengunjung.
 - Cermin kamar ganti: kamera real time (bukan foto), pakaian digambar
   mengikuti pose bahu/pinggul dengan MediaPipe Pose Landmarker bila
   perangkat mendukung; ada pengatur ukuran/posisi manual sebagai cadangan.
@@ -21,15 +21,12 @@ diarahkan ke kontak WhatsApp atau link olshop masing-masing toko.
 
 ## Supabase
 
-Proyek Supabase **Wardrobe** (ref `ftisuhnlxiitvrgtnpgd`, region Singapura)
-sudah dibuat. Untuk mengaktifkan database bersama:
+Proyek Supabase **Wardrobe** (ref `ftisuhnlxiitvrgtnpgd`, region Singapura).
+`schema.sql` sudah dijalankan (tabel `stores`/`products`, RLS: baca publik,
+tulis hanya pemilik, bucket foto `product-photos`), dan publishable key
+sudah terisi di `config.js`. Website memakai Supabase Auth (daftar/masuk
+email+kata sandi) dan REST langsung dari browser, tanpa SDK.
 
-1. Buka Supabase Dashboard > SQL Editor, jalankan `schema.sql`
-   (tabel `stores`/`products`, RLS: baca publik, tulis hanya pemilik,
-   bucket foto `product-photos`).
-2. Ambil anon/publishable key di Project Settings > API Keys.
-3. Isi `anonKey` di `config.js`, lalu hubungkan form buat toko ke
-   Supabase Auth + REST.
-
-Sampai langkah itu selesai, toko buatan pengguna tersimpan lokal di
-browser perangkat masing-masing dan belum terlihat oleh pengunjung lain.
+Bila tabel masih kosong atau database belum terjangkau, halaman utama
+menampilkan toko contoh fiktif sebagai cadangan. Begitu ada toko sungguhan
+di database, yang tampil hanya toko sungguhan itu.

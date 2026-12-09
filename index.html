@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wardrobe — Mall Pajangan Pakaian 3D</title>
 <meta name="description" content="Jelajahi toko pajangan pakaian 3D, geser koleksinya, lihat harga, lalu hubungi toko atau buka tautan toko daringnya.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033;background:#eef6ff}
@@ -149,6 +150,19 @@ body{background:linear-gradient(180deg,#f7f1e7 0,#fffaf3 46%,#f3eadf 100%);color
 footer{color:#8a6b42}
 @media(max-width:640px){.mall{padding:30px 2px 62px}.facade{min-height:378px}.window{margin-left:28px;margin-right:28px;height:188px}.store-meta{margin-left:28px;margin-right:28px}.awning{margin-left:24px;margin-right:24px}.window .display-piece img,.window .display-piece svg{width:76px;height:134px}.window .display-piece:nth-child(3) img,.window .display-piece:nth-child(3) svg{width:86px;height:148px}}
 
+/* ===== Telegram Mini App ===== */
+body{min-height:var(--tg-viewport-stable-height,100dvh)}
+.top{flex-wrap:wrap}
+.btn.telegram{background:linear-gradient(135deg,#229ed9,#1b7fb8);color:#fff;max-width:min(280px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.telegram.is-user{background:#fffdf8;color:#146c94;border:1px solid rgba(34,158,217,.55);box-shadow:none}
+@media(max-width:640px){
+  .top{gap:8px}
+  .top>div:first-child{order:1}
+  #createBtn{order:2;margin-left:auto}
+  #telegramBtn{order:3;flex:1 1 auto;min-width:0}
+  #loginBtn{order:4}
+  .spacer{display:none}
+}
 </style>
 </head>
 <body>
@@ -156,7 +170,8 @@ footer{color:#8a6b42}
   <div><div class="logo">Ward<span>robe</span></div><div class="tag">Mall pajangan pakaian 3D</div></div>
   <div class="spacer"></div>
   <input class="search" id="search" placeholder="Cari toko atau pakaian…">
-  <button class="btn light" id="loginBtn">Masuk</button>
+  <button class="btn telegram" id="telegramBtn" type="button" aria-live="polite">Masuk dengan Telegram</button>
+  <button class="btn light" id="loginBtn" title="Masuk sebagai pemilik toko">Masuk</button>
   <button class="btn pink" id="createBtn">Buat Toko</button>
 </header>
 
@@ -320,6 +335,50 @@ async function uploadPhoto(file){
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
 
+/* ===== Telegram Mini App =====
+   Nama pengguna hanya dibaca untuk ditampilkan selama halaman terbuka;
+   tidak disimpan ke localStorage, database, atau server Wardrobe.
+   initDataUnsafe belum terverifikasi, jadi status ini hanya tampilan —
+   bukan bukti identitas untuk hak pemilik toko (itu tetap Supabase Auth). */
+const TELEGRAM_BOT_USERNAME='wardrobe_mall_bot';
+const telegramWebApp=(window.Telegram&&window.Telegram.WebApp)||null;
+const telegramUser=(telegramWebApp&&telegramWebApp.initDataUnsafe&&telegramWebApp.initDataUnsafe.user)||null;
+const inTelegram=!!(telegramWebApp&&(telegramWebApp.initData||telegramUser||
+  (telegramWebApp.platform&&telegramWebApp.platform!=='unknown')));
+function telegramDisplayName(user){
+  if(!user)return '';
+  const fullName=[user.first_name,user.last_name].filter(Boolean).join(' ').trim();
+  return fullName||(user.username?'@'+user.username:'Pengguna Telegram');
+}
+function initTelegram(){
+  const btn=$('#telegramBtn');
+  if(telegramWebApp){
+    try{telegramWebApp.ready()}catch(e){}
+    try{telegramWebApp.expand()}catch(e){}
+    try{telegramWebApp.setHeaderColor('#fffaf3')}catch(e){}
+    try{telegramWebApp.setBackgroundColor('#fffaf3')}catch(e){}
+  }
+  if(inTelegram&&telegramUser){
+    const name=telegramDisplayName(telegramUser);
+    btn.textContent='Telegram: '+name;
+    btn.classList.add('is-user');
+    btn.title='Sudah masuk dengan Telegram sebagai '+name;
+    btn.setAttribute('aria-label',btn.title);
+  }else if(inTelegram){
+    btn.textContent='Masuk dengan Telegram';
+    btn.title='Buka Wardrobe dari bot Telegram agar akunmu terbaca';
+  }
+  btn.onclick=()=>{
+    if(inTelegram&&telegramUser){
+      toast('Sudah masuk dengan Telegram sebagai '+telegramDisplayName(telegramUser)+'.');
+      return;
+    }
+    const botUrl='https://t.me/'+TELEGRAM_BOT_USERNAME;
+    if(inTelegram&&telegramWebApp.openTelegramLink)telegramWebApp.openTelegramLink(botUrl);
+    else window.open(botUrl,'_blank','noopener');
+  };
+}
+
 /* ===== Mall & toko ===== */
 function renderStores(){
   const q=($('#search').value||'').toLowerCase();
@@ -464,7 +523,7 @@ $('#productForm').onsubmit=async e=>{
   finally{busy(form,false)}
 };
 
-(async()=>{await refreshSession();updateLogin();renderStores();await loadStores()})();
+(async()=>{initTelegram();await refreshSession();updateLogin();renderStores();await loadStores()})();
 </script>
 </body>
 </html>

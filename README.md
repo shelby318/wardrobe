@@ -15,6 +15,35 @@ diarahkan ke kontak WhatsApp atau tautan toko daring masing-masing toko.
 - Buat toko + akun pemilik (Supabase Auth) + tambah produk + unggah foto
   produk ke bucket `product-photos`; toko terlihat semua pengunjung.
 - Tanpa cermin/kamera: fokus etalase mall 3D dan slide pakaian 3D.
+- Telegram Mini App: script resmi `telegram-web-app.js` dimuat, halaman
+  memanggil `ready()`/`expand()`, dan nama pengguna Telegram tampil di
+  tombol header bila dibuka dari Telegram. Di web biasa tombol
+  **Masuk dengan Telegram** membuka bot Wardrobe.
+
+## Telegram Mini App
+
+Username bot yang diusulkan: **@wardrobe_mall_bot**
+(`https://t.me/wardrobe_mall_bot`). Bila username itu tidak tersedia saat
+bot dibuat, ganti konstanta `TELEGRAM_BOT_USERNAME` di `index.html` dengan
+username bot yang sebenarnya, lalu unggah ulang.
+
+Pengaturan bot yang perlu dilakukan pemilik akun Telegram:
+
+1. Buat bot lewat BotFather dengan username di atas (atau username lain
+   yang tersedia).
+2. Atur Mini App / tombol menu bot ke
+   `https://shelby318.github.io/wardrobe/`.
+3. Buka bot, ketuk tombol menu, dan pastikan nama pengguna Telegram tampil
+   di header Wardrobe.
+
+Privasi dan keamanan: nama pengguna hanya dibaca dari
+`initDataUnsafe.user` untuk ditampilkan selama halaman terbuka. Data itu
+tidak disimpan ke `localStorage`, database, atau server Wardrobe.
+`initDataUnsafe` belum terverifikasi, jadi status Telegram ini hanya
+tampilan masuk pengunjung — bukan bukti identitas untuk hak pemilik toko.
+Membuat/mengubah toko tetap memakai Supabase Auth. Bila kelak hak pemilik
+toko ingin diikat ke akun Telegram, `initData` wajib diverifikasi di server
+dengan token bot (HMAC) sebelum dipercaya.
 
 ## Supabase
 

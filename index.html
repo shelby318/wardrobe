@@ -160,7 +160,6 @@ body{min-height:var(--tg-viewport-stable-height,100dvh)}
   .top>div:first-child{order:1}
   #createBtn{order:2;margin-left:auto}
   #telegramBtn{order:3;flex:1 1 auto;min-width:0}
-  #loginBtn{order:4}
   .spacer{display:none}
 }
 </style>
@@ -171,7 +170,6 @@ body{min-height:var(--tg-viewport-stable-height,100dvh)}
   <div class="spacer"></div>
   <input class="search" id="search" placeholder="Cari toko atau pakaian…">
   <button class="btn telegram" id="telegramBtn" type="button" aria-live="polite">Masuk dengan Telegram</button>
-  <button class="btn light" id="loginBtn" title="Masuk sebagai pemilik toko">Masuk</button>
   <button class="btn pink" id="createBtn">Buat Toko</button>
 </header>
 
@@ -205,10 +203,8 @@ body{min-height:var(--tg-viewport-stable-height,100dvh)}
 </main>
 
 <div class="modal" id="createModal"><div class="sheet">
-  <h2>Buat toko pajangan</h2><p class="muted">Akun pemilik toko dibuat di Supabase agar tokomu terlihat oleh semua pengunjung. Produk hanya dipajang; pembelian lewat kontak/tautan toko daringmu.</p>
+  <h2>Buat toko pajangan</h2><p class="muted">Kamu masuk sekali dengan akun Telegram. Toko diikat ke akun Telegram itu dan terlihat oleh semua pengunjung. Produk hanya dipajang; pembelian lewat kontak/tautan toko daringmu.</p>
   <form class="form" id="createForm">
-    <div class="field"><label>Email pemilik</label><input required type="email" name="email" autocomplete="email"></div>
-    <div class="field"><label>Kata sandi</label><input required type="password" name="password" minlength="6" autocomplete="new-password"></div>
     <div class="field"><label>Nama toko</label><input required name="store" maxlength="40" placeholder="Misalnya Luma Fashion"></div>
     <div class="field"><label>Warna etalase</label><input type="color" name="color" value="#ff5a76"></div>
     <div class="field full"><label>Deskripsi toko</label><input name="desc" maxlength="90" placeholder="Pakaian harian, batik, dan busana muslim"></div>
@@ -222,15 +218,6 @@ body{min-height:var(--tg-viewport-stable-height,100dvh)}
     <div class="field full"><button class="btn pink">Buat Toko Saya</button></div>
   </form>
   <p><button class="btn light" data-close>Tutup</button></p>
-</div></div>
-
-<div class="modal" id="loginModal"><div class="sheet">
-  <h2>Masuk pemilik toko</h2><p class="muted">Masuk dengan akun Supabase yang kamu buat saat membuka toko.</p>
-  <form class="form" id="loginForm">
-    <div class="field full"><label>Email</label><input required type="email" name="email"></div>
-    <div class="field full"><label>Kata sandi</label><input required type="password" name="password"></div>
-    <div class="field full"><button class="btn pink">Masuk</button></div>
-  </form><p><button class="btn light" data-close>Tutup</button></p>
 </div></div>
 
 <div class="modal" id="productModal"><div class="sheet">
@@ -276,59 +263,33 @@ const seed=[
 
 /* ===== Supabase ===== */
 const SB=window.WARDROBE_SUPABASE||{};
-let session=null;
-try{session=JSON.parse(localStorage.getItem('wardrobe_session')||'null')}catch(e){}
 let stores=seed, usingSeed=true;
 let currentStore=null,index=0,angle=0;
-function saveSession(){if(session)localStorage.setItem('wardrobe_session',JSON.stringify(session));else localStorage.removeItem('wardrobe_session')}
-async function sbFetch(path,opts={},useSession=true){
+async function sbFetch(path,opts={}){
   const headers={apikey:SB.anonKey,'Content-Type':'application/json',...(opts.headers||{})};
-  headers.Authorization='Bearer '+((useSession&&session&&session.access_token)||SB.anonKey);
+  headers.Authorization='Bearer '+SB.anonKey;
   const res=await fetch(SB.url+path,{...opts,headers});
   const text=await res.text(); let data=null; try{data=text?JSON.parse(text):null}catch(e){data=text}
   if(!res.ok)throw new Error((data&&(data.msg||data.message||data.error_description||data.error))||('HTTP '+res.status));
   return data;
 }
 function mapProduct(p){return{id:p.id,name:p.name,price:Number(p.price_idr),type:['shirt','dress','pants','jacket'].includes(p.garment_type)?p.garment_type:'shirt',color:safeColor(p.color,'#38bdf8'),desc:p.description||'',photo:safeUrl(p.photo_url||''),cut:''}}
-function mapStore(s){return{id:s.id,owner:s.owner_id,name:s.name,desc:s.description||'',color:safeColor(s.color,'#ff5a76'),wa:s.whatsapp||'',shop:safeUrl(s.shop_url||''),products:(s.products||[]).map(mapProduct)}}
+function mapStore(s){return{id:s.id,owner:s.owner_id,telegramId:s.telegram_id!=null?String(s.telegram_id):'',name:s.name,desc:s.description||'',color:safeColor(s.color,'#ff5a76'),wa:s.whatsapp||'',shop:safeUrl(s.shop_url||''),products:(s.products||[]).map(mapProduct)}}
 async function loadStores(){
   try{
-    const rows=await sbFetch('/rest/v1/stores?select=*,products(*)&order=created_at.desc',{},false);
+    const rows=await sbFetch('/rest/v1/stores?select=*,products(*)&order=created_at.desc');
     if(Array.isArray(rows)&&rows.length){stores=rows.map(mapStore);usingSeed=false}
     else{stores=seed;usingSeed=true}
   }catch(e){console.warn('Supabase belum terjangkau, memakai toko contoh',e);stores=seed;usingSeed=true}
   renderStores();
 }
-async function refreshSession(){
-  if(!session)return;
-  if(session.expires_at&&session.expires_at*1000>Date.now()+60000)return;
-  try{
-    const data=await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})},false);
-    session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at,user:data.user};saveSession();
-  }catch(e){session=null;saveSession()}
-}
-async function signIn(email,password){
-  const data=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})},false);
-  session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at,user:data.user};saveSession();
-  return session;
-}
-async function signUpOrIn(email,password){
-  if(session&&session.user&&session.user.email===email)return session;
-  const data=await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password})},false);
-  if(data&&data.access_token){
-    session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at,user:data.user};saveSession();
-    return session;
-  }
-  try{return await signIn(email,password)}
-  catch(e){throw new Error('Akun dibuat. Periksa email untuk konfirmasi, lalu masuk lewat tombol Masuk.')}
-}
 async function uploadPhoto(file){
   if(!file||!file.size)return '';
   const blob=await resizePhoto(file);
-  const path=session.user.id+'/'+Date.now()+'.jpg';
+  const path=(telegramUser?String(telegramUser.id):'telegram')+'/'+Date.now()+'.jpg';
   const res=await fetch(SB.url+'/storage/v1/object/product-photos/'+path,{
     method:'POST',
-    headers:{apikey:SB.anonKey,Authorization:'Bearer '+session.access_token,'Content-Type':'image/jpeg','x-upsert':'false'},
+    headers:{apikey:SB.anonKey,Authorization:'Bearer '+SB.anonKey,'Content-Type':'image/jpeg','x-upsert':'false'},
     body:blob});
   if(!res.ok)throw new Error('Foto gagal diunggah (HTTP '+res.status+')');
   return SB.url+'/storage/v1/object/public/product-photos/'+path;
@@ -336,10 +297,10 @@ async function uploadPhoto(file){
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
 
 /* ===== Telegram Mini App =====
-   Nama pengguna hanya dibaca untuk ditampilkan selama halaman terbuka;
-   tidak disimpan ke localStorage, database, atau server Wardrobe.
-   initDataUnsafe belum terverifikasi, jadi status ini hanya tampilan —
-   bukan bukti identitas untuk hak pemilik toko (itu tetap Supabase Auth). */
+   Login cukup sekali dengan akun Telegram: tidak ada login email/kata sandi.
+   ID Telegram dipakai sebagai identitas pemilik toko (kolom telegram_id).
+   CATATAN KEAMANAN: initDataUnsafe belum terverifikasi server (HMAC token
+   bot), jadi identitas ini belum bukti kuat — lihat README. */
 const TELEGRAM_BOT_USERNAME='wardrobe_mall_bot';
 const telegramWebApp=(window.Telegram&&window.Telegram.WebApp)||null;
 const telegramUser=(telegramWebApp&&telegramWebApp.initDataUnsafe&&telegramWebApp.initDataUnsafe.user)||null;
@@ -379,6 +340,16 @@ function initTelegram(){
   };
 }
 
+function isTelegramOwner(store){
+  return !!(telegramUser&&store&&store.telegramId&&store.telegramId===String(telegramUser.id));
+}
+function requireTelegram(){
+  if(telegramUser)return true;
+  toast('Masuk dulu dengan akun Telegram untuk membuat toko.');
+  window.open('https://t.me/'+TELEGRAM_BOT_USERNAME,'_blank','noopener');
+  return false;
+}
+
 /* ===== Mall & toko ===== */
 function renderStores(){
   const q=($('#search').value||'').toLowerCase();
@@ -401,7 +372,7 @@ function openStore(id){
   const wa=(currentStore.wa||'').replace(/\D/g,'').replace(/^0/,'62');
   const c=$('#contactBtn'); if(wa){c.href='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo '+currentStore.name+', saya lihat pajangan di Wardrobe dan ingin bertanya tentang produknya.');c.style.display=''}else c.style.display='none';
   const sh=$('#shopBtn'); if(currentStore.shop){sh.href=currentStore.shop;sh.style.display=''}else sh.style.display='none';
-  $('#addProductBtn').style.display=(session&&session.user&&currentStore.owner===session.user.id)?'':'none';
+  $('#addProductBtn').style.display=isTelegramOwner(currentStore)?'':'none';
   renderRing(); window.scrollTo({top:0,behavior:'smooth'});
 }
 function renderRing(){
@@ -434,18 +405,7 @@ function openModal(id){$(id).classList.add('open')}
 function closeModals(){$$('.modal').forEach(m=>m.classList.remove('open'))}
 $$('[data-close]').forEach(b=>b.onclick=closeModals);
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals()}));
-$('#createBtn').onclick=()=>openModal('#createModal');
-$('#loginBtn').onclick=async()=>{
-  if(session){
-    try{await sbFetch('/auth/v1/logout',{method:'POST',body:'{}'})}catch(e){}
-    session=null;saveSession();updateLogin();toast('Sudah keluar.');
-    if(currentStore&&$('#storeView').classList.contains('active'))openStore(currentStore.id);
-  } else openModal('#loginModal');
-};
-function updateLogin(){
-  const email=session&&session.user?session.user.email:'';
-  $('#loginBtn').textContent=email?'Keluar ('+email.split('@')[0]+')':'Masuk';
-}
+$('#createBtn').onclick=()=>{if(requireTelegram())openModal('#createModal')};
 function resizePhoto(file){return new Promise((res,rej)=>{
   const img=new Image(),url=URL.createObjectURL(file);
   img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,900/img.width);
@@ -458,13 +418,13 @@ function resizePhoto(file){return new Promise((res,rej)=>{
 function busy(form,on){form.querySelectorAll('button').forEach(b=>b.disabled=on)}
 $('#createForm').onsubmit=async e=>{
   e.preventDefault(); const form=e.target,f=new FormData(form);
-  const email=String(f.get('email')).trim().toLowerCase();
+  if(!requireTelegram())return;
   busy(form,true);
   try{
-    await signUpOrIn(email,String(f.get('password')));
-    const photoUrl=await uploadPhoto(f.get('photo'));
+    let photoUrl=''; try{photoUrl=await uploadPhoto(f.get('photo'))}catch(e){console.warn(e)}
     const inserted=await sbFetch('/rest/v1/stores',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({
-      owner_id:session.user.id,
+      owner_id:null,
+      telegram_id:Number(telegramUser.id),
       name:String(f.get('store')).trim(),
       description:String(f.get('desc')||'').trim(),
       color:String(f.get('color')),
@@ -483,28 +443,19 @@ $('#createForm').onsubmit=async e=>{
     })});
     const store=mapStore({...storeRow,products:Array.isArray(prodInserted)?prodInserted:[prodInserted]});
     stores=usingSeed?[store]:[store,...stores]; usingSeed=false;
-    updateLogin(); closeModals(); renderStores(); openStore(store.id);
+    closeModals(); renderStores(); openStore(store.id);
     toast('Toko pajanganmu sudah jadi dan terlihat oleh semua pengunjung!');
   }catch(err){toast(err.message||'Toko gagal dibuat. Coba lagi.')}
-  finally{busy(form,false)}
-};
-$('#loginForm').onsubmit=async e=>{
-  e.preventDefault(); const form=e.target,f=new FormData(form);
-  busy(form,true);
-  try{
-    await signIn(String(f.get('email')).trim().toLowerCase(),String(f.get('password')));
-    updateLogin();closeModals();await loadStores();toast('Selamat datang kembali!');
-  }catch(err){toast('Email atau kata sandi salah, atau email belum dikonfirmasi.')}
   finally{busy(form,false)}
 };
 $('#addProductBtn').onclick=()=>openModal('#productModal');
 $('#productForm').onsubmit=async e=>{
   e.preventDefault(); const form=e.target,f=new FormData(form);
-  if(!session||!currentStore||currentStore.owner!==session.user.id)
-    return toast('Produk hanya bisa ditambah ke toko milikmu.');
+  if(!isTelegramOwner(currentStore))
+    return toast('Produk hanya bisa ditambah ke toko milik akun Telegrammu.');
   busy(form,true);
   try{
-    const photoUrl=await uploadPhoto(f.get('photo'));
+    let photoUrl=''; try{photoUrl=await uploadPhoto(f.get('photo'))}catch(e){console.warn(e)}
     const inserted=await sbFetch('/rest/v1/products',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({
       store_id:currentStore.id,
       name:String(f.get('product')).trim(),
@@ -523,7 +474,7 @@ $('#productForm').onsubmit=async e=>{
   finally{busy(form,false)}
 };
 
-(async()=>{initTelegram();await refreshSession();updateLogin();renderStores();await loadStores()})();
+(async()=>{initTelegram();renderStores();await loadStores()})();
 </script>
 </body>
 </html>

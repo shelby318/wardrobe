@@ -12,8 +12,9 @@ diarahkan ke kontak WhatsApp atau tautan toko daring masing-masing toko.
 - Masuk toko: ruangan terang, pakaian melayang digeser sebagai slide 3D
   melingkar (bukan digantung, bukan kartu biasa).
 - Harga, tombol hubungi toko (WhatsApp), dan tombol tautan toko daring.
-- Buat toko + akun pemilik (Supabase Auth) + tambah produk + unggah foto
-  produk ke bucket `product-photos`; toko terlihat semua pengunjung.
+- Buat toko + tambah produk + unggah foto produk ke bucket
+  `product-photos`; toko terlihat semua pengunjung. Tidak ada login
+  email/kata sandi: login cukup sekali dengan akun Telegram.
 - Tanpa cermin/kamera: fokus etalase mall 3D dan slide pakaian 3D.
 - Telegram Mini App: script resmi `telegram-web-app.js` dimuat, halaman
   memanggil `ready()`/`expand()`, dan nama pengguna Telegram tampil di
@@ -36,22 +37,32 @@ Pengaturan bot yang perlu dilakukan pemilik akun Telegram:
 3. Buka bot, ketuk tombol menu, dan pastikan nama pengguna Telegram tampil
    di header Wardrobe.
 
-Privasi dan keamanan: nama pengguna hanya dibaca dari
-`initDataUnsafe.user` untuk ditampilkan selama halaman terbuka. Data itu
-tidak disimpan ke `localStorage`, database, atau server Wardrobe.
-`initDataUnsafe` belum terverifikasi, jadi status Telegram ini hanya
-tampilan masuk pengunjung — bukan bukti identitas untuk hak pemilik toko.
-Membuat/mengubah toko tetap memakai Supabase Auth. Bila kelak hak pemilik
-toko ingin diikat ke akun Telegram, `initData` wajib diverifikasi di server
-dengan token bot (HMAC) sebelum dipercaya.
+Login hanya dengan Telegram: dibuka dari Telegram, pengguna otomatis
+masuk sekali dari akun Telegramnya dan namanya tampil di header; di web
+biasa tombol **Masuk dengan Telegram** membuka bot. Membuat toko dan
+menambah produk memakai ID akun Telegram (`stores.telegram_id`) sebagai
+identitas pemilik — tanpa email dan tanpa kata sandi.
+
+Privasi dan keamanan (jujur): nama pengguna hanya ditampilkan selama
+halaman terbuka dan tidak disimpan; yang disimpan hanya ID Telegram
+pemilik toko. Namun `initDataUnsafe` belum diverifikasi server dengan
+token bot (HMAC), jadi identitas Telegram ini belum bukti kuat: orang
+yang tahu ID Telegram pemilik secara teknis bisa memalsukan penulisan
+lewat API selama kebijakan RLS anonim di `schema.sql` dipakai. Ini
+kompromi sementara sesuai permintaan login Telegram saja. Sebelum
+dianggap aman penuh, `initData` wajib diverifikasi di server (mis.
+Supabase Edge Function dengan token bot) dan kebijakan anonim itu
+dicabut. Token bot tidak pernah ditampilkan/disimpan di website.
 
 ## Supabase
 
 Proyek Supabase **Wardrobe** (ref `ftisuhnlxiitvrgtnpgd`, region Singapura).
-`schema.sql` sudah dijalankan (tabel `stores`/`products`, RLS: baca publik,
-tulis hanya pemilik, bucket foto `product-photos`), dan publishable key
-sudah terisi di `config.js`. Website memakai Supabase Auth (daftar/masuk
-email+kata sandi) dan REST langsung dari browser, tanpa SDK.
+Publishable key sudah terisi di `config.js`. Website memakai REST
+langsung dari browser, tanpa SDK dan tanpa login email. Bagian
+"Login Telegram saja" di akhir `schema.sql` (kolom `telegram_id` +
+kebijakan penulisan Telegram) **perlu dijalankan sekali** di Supabase
+Dashboard > SQL Editor agar buat toko/tambah produk dari Telegram
+berhasil; sebelum itu database lama menolak toko baru.
 
 Bila tabel masih kosong atau database belum terjangkau, halaman utama
 menampilkan satu toko contoh (Luma Fashion) sebagai cadangan. Begitu ada toko sungguhan

@@ -108,3 +108,35 @@ create policy "product photos owner delete" on storage.objects
     bucket_id = 'product-photos'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- ===== Login Telegram saja (tanpa email) =====
+-- Pemilik toko diikat ke ID akun Telegram. owner_id lama dibiarkan untuk
+-- data lama; toko baru memakai telegram_id dan owner_id null.
+alter table public.stores add column if not exists telegram_id bigint;
+alter table public.stores alter column owner_id drop not null;
+create index if not exists stores_telegram_idx on public.stores(telegram_id);
+
+-- PERINGATAN KEAMANAN: kebijakan di bawah mengizinkan penulisan anonim
+-- dengan telegram_id karena initData Telegram belum diverifikasi server
+-- (HMAC token bot). Artinya orang yang tahu ID Telegram pemilik secara
+-- teknis bisa memalsukan penulisan lewat API. Ini kompromi sementara agar
+-- login cukup sekali dengan Telegram; verifikasi initData di server
+-- (Edge Function) wajib ditambahkan sebelum dianggap aman penuh.
+drop policy if exists "stores telegram insert" on public.stores;
+create policy "stores telegram insert" on public.stores
+  for insert to anon, authenticated
+  with check (telegram_id is not null and owner_id is null);
+
+drop policy if exists "products telegram insert" on public.products;
+create policy "products telegram insert" on public.products
+  for insert to anon, authenticated with check (
+    exists (select 1 from public.stores s
+            where s.id = store_id and s.telegram_id is not null)
+  );
+
+drop policy if exists "product photos telegram insert" on storage.objects;
+create policy "product photos telegram insert" on storage.objects
+  for insert to anon, authenticated with check (
+    bucket_id = 'product-photos'
+    and (storage.foldername(name))[1] ~ '^[0-9]+$'
+  );

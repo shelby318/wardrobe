@@ -140,3 +140,13 @@ create policy "product photos telegram insert" on storage.objects
     bucket_id = 'product-photos'
     and (storage.foldername(name))[1] ~ '^[0-9]+$'
   );
+
+-- Privilege tabel wajib ada selain policy RLS. Tanpa grant ini PostgREST
+-- mengembalikan "permission denied for table stores" walau policy benar.
+-- Anon hanya SELECT + INSERT; UPDATE/DELETE anonim tidak diberikan.
+grant usage on schema public to anon, authenticated;
+grant select, insert on table public.stores to anon;
+grant select, insert on table public.products to anon;
+grant select, insert, update, delete on table public.stores to authenticated;
+grant select, insert, update, delete on table public.products to authenticated;
+notify pgrst, 'reload schema';

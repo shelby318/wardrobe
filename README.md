@@ -71,7 +71,11 @@ langsung dari browser, tanpa SDK dan tanpa login email. Bagian
 "Login Telegram saja" di akhir `schema.sql` (kolom `telegram_id` +
 kebijakan penulisan Telegram) **perlu dijalankan sekali** di Supabase
 Dashboard > SQL Editor agar buat toko/tambah produk dari Telegram
-berhasil; sebelum itu database lama menolak toko baru.
+berhasil; sebelum itu database lama menolak toko baru. Bila muncul
+`permission denied for table stores`, jalankan juga
+`fix-telegram-grants.sql`: policy RLS saja tidak cukup, role
+`anon`/`authenticated` juga wajib punya privilege tabel. Perbaikan itu
+hanya memberi `anon` SELECT + INSERT (tanpa UPDATE/DELETE).
 
 Bila tabel masih kosong atau database belum terjangkau, halaman utama
 menampilkan satu toko contoh (Luma Fashion) sebagai cadangan. Begitu ada toko sungguhan

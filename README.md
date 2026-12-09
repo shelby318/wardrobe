@@ -7,7 +7,7 @@ diarahkan ke kontak WhatsApp atau link olshop masing-masing toko.
 ## Fitur versi pertama
 
 - Halaman utama seperti mal terang: setiap toko tampil sebagai etalase
-  visual dengan papan nama, tenda, dan contoh pakaian di jendela.
+  visual dengan tenda dan contoh pakaian di jendela, tanpa tulisan nama toko.
 - Masuk toko: ruangan terang, pakaian melayang digeser sebagai slide 3D
   melingkar (bukan digantung, bukan kartu biasa).
 - Harga, tombol hubungi toko (WhatsApp), dan tombol link olshop.

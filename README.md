@@ -1,19 +1,20 @@
 # Wardrobe
 
-Mal pajangan pakaian 3D. Semua orang bisa membuat toko pajangan berisi
+Mall pajangan pakaian 3D. Semua orang bisa membuat toko pajangan berisi
 produk pakaian dan harga. Website ini **bukan tempat transaksi**: pembelian
-diarahkan ke kontak WhatsApp atau link olshop masing-masing toko.
+diarahkan ke kontak WhatsApp atau tautan toko daring masing-masing toko.
 
 ## Fitur versi pertama
 
-- Halaman utama seperti mal terang: setiap toko tampil sebagai etalase
-  visual dengan tenda dan contoh pakaian di jendela, tanpa tulisan nama toko.
+- Halaman utama seperti mall terang: setiap toko tampil sebagai etalase
+  premium berbahan batu terang, kaca melengkung, aksen kuningan, cahaya
+  hangat, dan contoh pakaian di atas alas pajangan, tanpa tulisan nama toko.
 - Masuk toko: ruangan terang, pakaian melayang digeser sebagai slide 3D
   melingkar (bukan digantung, bukan kartu biasa).
-- Harga, tombol hubungi toko (WhatsApp), dan tombol link olshop.
-- Buat toko + akun pemilik (Supabase Auth) + tambah produk + upload foto
+- Harga, tombol hubungi toko (WhatsApp), dan tombol tautan toko daring.
+- Buat toko + akun pemilik (Supabase Auth) + tambah produk + unggah foto
   produk ke bucket `product-photos`; toko terlihat semua pengunjung.
-- Tanpa cermin/kamera: fokus etalase mal 3D dan slide pakaian 3D.
+- Tanpa cermin/kamera: fokus etalase mall 3D dan slide pakaian 3D.
 
 ## Supabase
 

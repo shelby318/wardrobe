@@ -101,7 +101,7 @@ body{background:linear-gradient(180deg,#eaf5ff,#fdf7f2 70%,#eef6ff)}
 
 .room-head{z-index:10;pointer-events:none}
 .room-head h2,.room-head p,.room-head .muted{text-shadow:0 2px 14px rgba(255,255,255,.95),0 0 4px #fff}
-.stage{height:350px;margin-top:14px}
+.stage{height:350px;margin-top:48px}
 .item img{width:168px;height:232px}
 @media(max-width:640px){.stage{height:330px}.item img{width:158px;height:220px}.room-head h2{font-size:32px}}
 </style>
@@ -128,10 +128,10 @@ body{background:linear-gradient(180deg,#eaf5ff,#fdf7f2 70%,#eef6ff)}
   <section class="section">
     <button class="btn light" id="backBtn">← Kembali ke mal</button>
     <div class="room" style="margin-top:14px">
-      <div class="room-head"><div class="muted">TOKO PAJANGAN</div><h2 id="storeName"></h2><p id="storeDesc"></p></div>
+      <div class="room-head"><div class="muted">TOKO PAJANGAN</div><h2 id="storeName"></h2></div>
       <div class="stage" id="stage"><div class="ring" id="ring"></div></div>
       <div class="shadow"></div>
-      <div class="controls"><button class="arrow" id="prevBtn" aria-label="Sebelumnya">‹</button><div class="muted"><b>Geser</b> pakaian 3D</div><button class="arrow" id="nextBtn" aria-label="Berikutnya">›</button></div>
+      <div class="controls"><button class="arrow" id="prevBtn" aria-label="Sebelumnya">‹</button><button class="arrow" id="nextBtn" aria-label="Berikutnya">›</button></div>
       <div class="product-card">
         <h3 id="productName"></h3><div class="price" id="productPrice"></div><div class="muted" id="productDesc"></div>
         <div class="actions">
@@ -150,7 +150,7 @@ body{background:linear-gradient(180deg,#eaf5ff,#fdf7f2 70%,#eef6ff)}
   <form class="form" id="createForm">
     <div class="field"><label>Email pemilik</label><input required type="email" name="email" autocomplete="email"></div>
     <div class="field"><label>Kata sandi</label><input required type="password" name="password" minlength="6" autocomplete="new-password"></div>
-    <div class="field"><label>Nama toko</label><input required name="store" maxlength="40" placeholder="Mis. Arunika Fashion"></div>
+    <div class="field"><label>Nama toko</label><input required name="store" maxlength="40" placeholder="Mis. Luma Fashion"></div>
     <div class="field"><label>Warna etalase</label><input type="color" name="color" value="#ff5a76"></div>
     <div class="field full"><label>Deskripsi toko</label><input name="desc" maxlength="90" placeholder="Pakaian harian, batik, dan busana muslim"></div>
     <div class="field"><label>Nomor WhatsApp toko</label><input name="wa" inputmode="tel" placeholder="08xxxxxxxxxx"></div>
@@ -210,9 +210,9 @@ function garment(type,color,cls='garment'){
   return `<svg class="${cls}" viewBox="0 0 200 260" aria-hidden="true"><g fill="${color}">${paths[type]||paths.shirt}</g></svg>`;
 }
 
-/* ===== Seed: hanya satu toko contoh (Arunika Fashion) ===== */
+/* ===== Seed: hanya satu toko contoh (Luma Fashion) ===== */
 const seed=[
- {id:'arunika',name:'Arunika Fashion',desc:'Pakaian harian pilihan — geser koleksinya dan lihat harganya',color:'#ff5a76',wa:'',shop:'https://shopee.co.id',products:[['Kemeja Linen Biru',149000,'shirt','#38bdf8','Adem, potongan santai','kemeja-biru'],['Gaun Pink',219000,'dress','#fb7185','Jatuh lembut, cocok acara sore','gaun-pink'],['Celana Kulot Krem',129000,'pants','#d6b48c','Pinggang tinggi, longgar','kulot-krem'],['Jaket Denim',249000,'jacket','#60a5fa','Denim klasik','jaket-denim'],['Kemeja Batik',189000,'shirt','#d97706','Batik lengan panjang','kemeja-batik'],['Tunik Sage',169000,'dress','#5eead4','Longgar dan adem','tunik-sage'],['Kaos Oversize Ungu',99000,'shirt','#a78bfa','Oversize kekinian','kaos-ungu'],['Cargo Hitam',179000,'pants','#334155','Banyak kantong','cargo-hitam']]}
+ {id:'luma',name:'Luma Fashion',desc:'Pakaian harian pilihan — geser koleksinya dan lihat harganya',color:'#ff5a76',wa:'',shop:'https://shopee.co.id',products:[['Kemeja Linen Biru',149000,'shirt','#38bdf8','Adem, potongan santai','kemeja-biru'],['Gaun Pink',219000,'dress','#fb7185','Jatuh lembut, cocok acara sore','gaun-pink'],['Celana Kulot Krem',129000,'pants','#d6b48c','Pinggang tinggi, longgar','kulot-krem'],['Jaket Denim',249000,'jacket','#60a5fa','Denim klasik','jaket-denim'],['Kemeja Batik',189000,'shirt','#d97706','Batik lengan panjang','kemeja-batik'],['Tunik Sage',169000,'dress','#5eead4','Longgar dan adem','tunik-sage'],['Kaos Oversize Ungu',99000,'shirt','#a78bfa','Oversize kekinian','kaos-ungu'],['Cargo Hitam',179000,'pants','#334155','Banyak kantong','cargo-hitam']]}
 ].map(s=>({...s,products:s.products.map((p,i)=>({id:s.id+'-'+i,name:p[0],price:p[1],type:p[2],color:p[3],desc:p[4],photo:p[5]?'assets/'+p[5]+'.jpg':'',cut:p[5]?'assets/'+p[5]+'-cut.webp':''}))}));
 
 /* ===== Supabase ===== */
@@ -293,7 +293,7 @@ function openStore(id){
   currentStore=stores.find(s=>s.id===id); if(!currentStore)return;
   index=0; angle=0;
   $('#mallView').classList.remove('active'); $('#storeView').classList.add('active');
-  $('#storeName').textContent=currentStore.name; $('#storeDesc').textContent=currentStore.desc||'';
+  $('#storeName').textContent=currentStore.name;
   const wa=(currentStore.wa||'').replace(/\D/g,'').replace(/^0/,'62');
   const c=$('#contactBtn'); if(wa){c.href='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo '+currentStore.name+', saya lihat pajangan di Wardrobe dan ingin bertanya tentang produknya.');c.style.display=''}else c.style.display='none';
   const sh=$('#shopBtn'); if(currentStore.shop){sh.href=currentStore.shop;sh.style.display=''}else sh.style.display='none';

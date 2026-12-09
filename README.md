@@ -24,12 +24,12 @@ sudah terisi di `config.js`. Website memakai Supabase Auth (daftar/masuk
 email+kata sandi) dan REST langsung dari browser, tanpa SDK.
 
 Bila tabel masih kosong atau database belum terjangkau, halaman utama
-menampilkan satu toko contoh (Arunika Fashion) sebagai cadangan. Begitu ada toko sungguhan
+menampilkan satu toko contoh (Luma Fashion) sebagai cadangan. Begitu ada toko sungguhan
 di database, yang tampil hanya toko sungguhan itu.
 
 ## Foto produk contoh
 
-Toko contoh **Arunika Fashion** memakai foto pakaian asli (bukan
+Toko contoh **Luma Fashion** memakai foto pakaian asli (bukan
 ilustrasi) di `assets/`: etalase dan slide 3D memakai versi latar
 transparan `assets/<nama>-cut.webp` agar pakaian tampil bersih. Sumber foto
 (halaman produk asal, diakses 8 Des 2026):

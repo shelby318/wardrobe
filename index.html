@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wardrobe — Mal Pajangan Pakaian 3D</title>
-<meta name="description" content="Jelajahi toko pajangan pakaian 3D, lihat harga, hubungi toko, dan coba pakaian di cermin kamera real time.">
+<meta name="description" content="Jelajahi toko pajangan pakaian 3D, geser koleksinya, lihat harga, lalu hubungi toko atau buka link olshop-nya.">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033;background:#eef6ff}
@@ -25,7 +25,7 @@ button{cursor:pointer}
 .mall{position:relative;max-width:1180px;margin:26px auto 0;padding:28px 10px 74px;perspective:1100px}
 .mall:before{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:150px;background:linear-gradient(180deg,#fff,#d9e9f7);transform:rotateX(62deg);transform-origin:bottom;border-top:4px solid #fff;box-shadow:0 -20px 50px rgba(80,130,180,.15)}
 .ceiling{position:absolute;inset:0 4% auto;height:90px;background:repeating-linear-gradient(90deg,transparent 0 90px,rgba(255,255,255,.9) 90px 96px),linear-gradient(180deg,rgba(255,255,255,.95),transparent);border-radius:0 0 50% 50%;pointer-events:none}
-.stores{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;transform-style:preserve-3d}
+.stores{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,340px));justify-content:center;gap:26px;transform-style:preserve-3d}
 .store{border:0;text-align:left;padding:0;background:transparent;transform-style:preserve-3d;transition:transform .35s}
 .store:hover{transform:translateY(-8px) rotateY(-3deg)}
 .facade{position:relative;overflow:hidden;border-radius:22px 22px 12px 12px;background:linear-gradient(180deg,#fff,#f4f8fc);border:1px solid #d7e5f2;box-shadow:18px 24px 38px rgba(51,85,120,.20),inset 0 0 0 6px #fff;min-height:330px}
@@ -76,17 +76,34 @@ button{cursor:pointer}
 .field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
 .field label{font-weight:800;font-size:13px;color:#475569}
 .field input,.field select,.field textarea{border:1px solid #cbd5e1;border-radius:13px;padding:12px;background:#fff;width:100%}
-.mirror-wrap{position:relative;background:#0f172a;border-radius:22px;overflow:hidden;aspect-ratio:3/4;width:min(100%,51dvh);margin:auto}
-.mirror-wrap video,.mirror-wrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mirror-wrap video{transform:scaleX(-1)}
-.badge{position:absolute;z-index:3;left:12px;top:12px;max-width:calc(100% - 24px);background:rgba(255,255,255,.92);border-radius:999px;padding:7px 11px;font-weight:900;font-size:12px}
-.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.sliders label{font-size:12px;font-weight:800;color:#475569;min-width:0}.sliders input{width:100%}
-.fine{font-size:12px;color:#64748b;margin:10px 0 0}
 .toast{position:fixed;z-index:200;left:50%;bottom:22px;transform:translate(-50%,80px);background:#172033;color:#fff;padding:13px 18px;border-radius:999px;font-weight:800;transition:.3s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 footer{padding:28px 16px 44px;text-align:center;color:#64748b}
 @media(max-width:640px){.tag{display:none}.search{display:none}.form{grid-template-columns:1fr}.room{min-height:620px}.stage{height:360px}.ring{width:190px}.item .garment{width:185px;height:255px}.top{padding:10px 12px}.btn{padding:10px 13px}}
+
+:root{--bg:#eef6ff;--surface:#fff;--ink:#172033;--muted:#52627a;--line:#dbe7f5;--accent:#ff5a76;--accent2:#ff8a5b;--price:#e11d48;--radius:22px;--shadow:0 18px 40px rgba(51,85,120,.16)}
+:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+body{background:linear-gradient(180deg,#eaf5ff,#fdf7f2 70%,#eef6ff)}
+.hero h1{background:linear-gradient(92deg,#172033 20%,#e11d48 62%,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.store:focus-visible{outline-offset:4px;border-radius:24px}
+.facade{transition:box-shadow .35s}
+.store:hover .facade,.store:focus-visible .facade{box-shadow:22px 30px 48px rgba(51,85,120,.28),inset 0 0 0 6px #fff}
+.room{background:linear-gradient(180deg,#dff3ff 0 54%,#f9ead9 54% 100%)}
+.stage{perspective:1200px}
+.item img,.item .garment{border-radius:18px}
+.thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.thumb{width:52px;height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;padding:4px;overflow:hidden;transition:transform .2s,border-color .2s}
+.thumb img,.thumb svg{width:100%;height:100%;object-fit:contain}
+.thumb.on{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 10px 20px rgba(225,29,72,.18)}
+.arrow{transition:transform .15s,box-shadow .15s}.arrow:hover{transform:scale(1.07)}.arrow:active{transform:scale(.96)}
+@media(max-width:640px){.hero{padding-top:24px}.hero h1{font-size:34px;letter-spacing:-1.2px}.section{padding:18px 10px 40px}.product-card{margin:14px 10px 20px;padding:16px 12px}.actions .btn{flex:1 1 auto;text-align:center}.thumb{width:46px;height:58px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.room-head{z-index:10;pointer-events:none}
+.room-head h2,.room-head p,.room-head .muted{text-shadow:0 2px 14px rgba(255,255,255,.95),0 0 4px #fff}
+.stage{height:350px;margin-top:14px}
+.item img{width:168px;height:232px}
+@media(max-width:640px){.stage{height:330px}.item img{width:158px;height:220px}.room-head h2{font-size:32px}}
 </style>
 </head>
 <body>
@@ -118,12 +135,11 @@ footer{padding:28px 16px 44px;text-align:center;color:#64748b}
       <div class="product-card">
         <h3 id="productName"></h3><div class="price" id="productPrice"></div><div class="muted" id="productDesc"></div>
         <div class="actions">
-          <button class="btn pink" id="tryBtn">🪞 Coba di Cermin</button>
           <a class="btn light" id="contactBtn" target="_blank" rel="noopener">Hubungi Toko</a>
           <a class="btn" id="shopBtn" target="_blank" rel="noopener">Buka Link Olshop</a>
           <button class="btn light" id="addProductBtn" style="display:none">+ Tambah Produk</button>
         </div>
-        <div class="dots" id="dots"></div>
+        <div class="dots" id="dots"></div><div class="thumbs" id="thumbs" aria-label="Pilih produk"></div>
       </div>
     </div>
   </section>
@@ -171,18 +187,6 @@ footer{padding:28px 16px 44px;text-align:center;color:#64748b}
   </form><p><button class="btn light" data-close>Tutup</button></p>
 </div></div>
 
-<div class="modal" id="mirrorModal"><div class="sheet">
-  <h2>Cermin kamar ganti</h2>
-  <p class="muted" id="mirrorInfo">Nyalakan kamera, lalu berdiri agak jauh sampai bahu dan pinggulmu terlihat.</p>
-  <div class="mirror-wrap"><video id="cam" playsinline muted></video><canvas id="overlay"></canvas><div class="badge" id="poseBadge">Kamera belum menyala</div></div>
-  <div class="sliders">
-    <label>Ukuran<input type="range" id="sizeRange" min="70" max="140" value="100"></label>
-    <label>Geser ↔<input type="range" id="xRange" min="-80" max="80" value="0"></label>
-    <label>Geser ↕<input type="range" id="yRange" min="-80" max="80" value="0"></label>
-  </div>
-  <div class="actions"><button class="btn pink" id="startCamBtn">Nyalakan Kamera</button><button class="btn light" id="stopCamBtn">Matikan &amp; Tutup</button></div>
-  <p class="fine">Ini pratinjau 2D yang mengikuti posisi bahu, pinggul, dan kaki dari kamera. Bukan simulasi kain 3D: lipatan, lengan, dan ukuran asli tidak dihitung, jadi hasilnya hanya perkiraan. Video kamera diproses di perangkatmu dan tidak dikirim ke mana pun.</p>
-</div></div>
 
 <div class="toast" id="toast"></div>
 <footer>Wardrobe — etalase pajangan pakaian. Pembelian dilakukan langsung ke toko melalui kontak/link olshop masing-masing.</footer>
@@ -208,7 +212,7 @@ function garment(type,color,cls='garment'){
 
 /* ===== Seed: hanya satu toko contoh (Arunika Fashion) ===== */
 const seed=[
- {id:'arunika',name:'Arunika Fashion',desc:'Pakaian harian pilihan — geser, lihat harga, lalu coba di cermin',color:'#ff5a76',wa:'',shop:'https://shopee.co.id',products:[['Kemeja Linen Biru',149000,'shirt','#38bdf8','Adem, potongan santai','kemeja-biru'],['Gaun Pink',219000,'dress','#fb7185','Jatuh lembut, cocok acara sore','gaun-pink'],['Celana Kulot Krem',129000,'pants','#d6b48c','Pinggang tinggi, longgar','kulot-krem'],['Jaket Denim',249000,'jacket','#60a5fa','Denim klasik','jaket-denim'],['Kemeja Batik',189000,'shirt','#d97706','Batik lengan panjang','kemeja-batik'],['Tunik Sage',169000,'dress','#5eead4','Longgar dan adem','tunik-sage'],['Kaos Oversize Ungu',99000,'shirt','#a78bfa','Oversize kekinian','kaos-ungu'],['Cargo Hitam',179000,'pants','#334155','Banyak kantong','cargo-hitam']]}
+ {id:'arunika',name:'Arunika Fashion',desc:'Pakaian harian pilihan — geser koleksinya dan lihat harganya',color:'#ff5a76',wa:'',shop:'https://shopee.co.id',products:[['Kemeja Linen Biru',149000,'shirt','#38bdf8','Adem, potongan santai','kemeja-biru'],['Gaun Pink',219000,'dress','#fb7185','Jatuh lembut, cocok acara sore','gaun-pink'],['Celana Kulot Krem',129000,'pants','#d6b48c','Pinggang tinggi, longgar','kulot-krem'],['Jaket Denim',249000,'jacket','#60a5fa','Denim klasik','jaket-denim'],['Kemeja Batik',189000,'shirt','#d97706','Batik lengan panjang','kemeja-batik'],['Tunik Sage',169000,'dress','#5eead4','Longgar dan adem','tunik-sage'],['Kaos Oversize Ungu',99000,'shirt','#a78bfa','Oversize kekinian','kaos-ungu'],['Cargo Hitam',179000,'pants','#334155','Banyak kantong','cargo-hitam']]}
 ].map(s=>({...s,products:s.products.map((p,i)=>({id:s.id+'-'+i,name:p[0],price:p[1],type:p[2],color:p[3],desc:p[4],photo:p[5]?'assets/'+p[5]+'.jpg':'',cut:p[5]?'assets/'+p[5]+'-cut.webp':''}))}));
 
 /* ===== Supabase ===== */
@@ -301,19 +305,22 @@ function renderRing(){
   if(!ps.length){
     $('#ring').innerHTML='';$('#productName').textContent='Belum ada produk dipajang';
     $('#productPrice').textContent='';$('#productDesc').textContent='Pemilik toko belum menambahkan produk.';
-    $('#dots').innerHTML='';return;
+    $('#dots').innerHTML='';$('#thumbs').innerHTML='';return;
   }
-  const step=360/Math.max(ps.length,1), radius=Math.min(265,Math.max(210,ps.length*42));
+  const step=360/Math.max(ps.length,1), radius=Math.min(215,Math.max(165,ps.length*33));
   $('#ring').innerHTML=ps.map((p,i)=>`<div class="item" style="transform:rotateY(${i*step}deg) translateZ(${radius}px)">${(p.cut||p.photo)?`<img src="${esc(p.cut||p.photo)}" alt="${esc(p.name)}">`:garment(p.type,p.color)}</div>`).join('');
   $('#ring').style.transform=`translate(-50%,-50%) rotateY(${angle}deg)`;
   const p=ps[index];
   $('#productName').textContent=p.name; $('#productPrice').textContent=rupiah(p.price); $('#productDesc').textContent=p.desc||'';
   $('#dots').innerHTML=ps.map((_,i)=>`<span class="dot ${i===index?'on':''}"></span>`).join('');
+  $('#thumbs').innerHTML=ps.map((q,i)=>`<button class="thumb ${i===index?'on':''}" data-thumb="${i}" aria-label="${esc(q.name)}">${(q.cut||q.photo)?`<img src="${esc(q.cut||q.photo)}" alt="">`:garment(q.type,q.color,'')}</button>`).join('');
+  $$('[data-thumb]').forEach(b=>b.onclick=()=>{const t=Number(b.dataset.thumb);angle-=(t-index)*(360/ps.length);index=t;renderRing()});
 }
 function move(dir){
   const n=currentStore.products.length; if(!n)return; index=(index+dir+n)%n; angle-=dir*(360/n); renderRing();
 }
 $('#prevBtn').onclick=()=>move(-1); $('#nextBtn').onclick=()=>move(1);
+document.addEventListener('keydown',e=>{if(!$('#storeView').classList.contains('active'))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
 $('#backBtn').onclick=()=>{$('#storeView').classList.remove('active');$('#mallView').classList.add('active');renderStores()};
 $('#search').oninput=renderStores;
 let dragX=null;
@@ -322,7 +329,7 @@ $('#stage').addEventListener('pointerup',e=>{if(dragX===null)return;const d=e.cl
 function openModal(id){$(id).classList.add('open')}
 function closeModals(){$$('.modal').forEach(m=>m.classList.remove('open'))}
 $$('[data-close]').forEach(b=>b.onclick=closeModals);
-$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='mirrorModal')closeModals()}));
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals()}));
 $('#createBtn').onclick=()=>openModal('#createModal');
 $('#loginBtn').onclick=async()=>{
   if(session){
@@ -412,270 +419,6 @@ $('#productForm').onsubmit=async e=>{
   finally{busy(form,false)}
 };
 
-/* ===== Logika murni cermin (diuji terpisah) ===== */
-/*PURE-START*/
-function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-/* Titik ternormalisasi (0..1) di frame video -> piksel canvas.
-   Video memakai object-fit:cover (skala = max, dipotong/offset di tengah),
-   lalu elemen video dicerminkan scaleX(-1), jadi x dibalik terhadap lebar canvas. */
-function coverMap(vw,vh,cw,ch,nx,ny,mirror){
-  const s=Math.max(cw/vw,ch/vh), dw=vw*s, dh=vh*s, ox=(cw-dw)/2, oy=(ch-dh)/2;
-  let x=nx*dw+ox; const y=ny*dh+oy;
-  if(mirror)x=cw-x;
-  return {x,y};
-}
-/* Penghalusan eksponensial yang tidak bergantung frame rate. */
-function smoothTo(cur,target,dtMs,tau){return cur+(target-cur)*(1-Math.exp(-dtMs/tau))}
-/* Hapus latar polos yang tersambung ke tepi gambar. Mengubah alpha di rgba.
-   Mengembalikan porsi piksel yang dihapus (0..1). */
-function floodAlpha(rgba,w,h,tol){
-  const px=(x,y)=>(y*w+x)*4, n=w*h;
-  const rs=[],gs=[],bs=[];
-  const pushB=(x,y)=>{const i=px(x,y);rs.push(rgba[i]);gs.push(rgba[i+1]);bs.push(rgba[i+2])};
-  for(let x=0;x<w;x++){pushB(x,0);pushB(x,h-1)}
-  for(let y=1;y<h-1;y++){pushB(0,y);pushB(w-1,y)}
-  const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]};
-  const br=med(rs),bg=med(gs),bb=med(bs), t2=tol*tol;
-  const near=i=>{const dr=rgba[i]-br,dg=rgba[i+1]-bg,db=rgba[i+2]-bb;return dr*dr+dg*dg+db*db<t2};
-  const seen=new Uint8Array(n), stack=new Int32Array(n); let sp=0, removed=0;
-  const seed=(x,y)=>{const k=y*w+x;if(!seen[k]&&near(k*4)){seen[k]=1;stack[sp++]=k}};
-  for(let x=0;x<w;x++){seed(x,0);seed(x,h-1)}
-  for(let y=0;y<h;y++){seed(0,y);seed(w-1,y)}
-  while(sp){
-    const k=stack[--sp], x=k%w, y=(k/w)|0;
-    rgba[k*4+3]=0; removed++;
-    if(x>0)seed(x-1,y); if(x<w-1)seed(x+1,y); if(y>0)seed(x,y-1); if(y<h-1)seed(x,y+1);
-  }
-  /* haluskan tepi: piksel yang menempel ke area transparan dibuat setengah transparan */
-  const edge=[];
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-    const k=y*w+x; if(seen[k])continue;
-    if(seen[k-1]||seen[k+1]||seen[k-w]||seen[k+w])edge.push(k);
-  }
-  for(const k of edge)rgba[k*4+3]=Math.min(rgba[k*4+3],150);
-  return removed/n;
-}
-function alphaBounds(rgba,w,h,th){
-  let x0=w,y0=h,x1=-1,y1=-1;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    if(rgba[(y*w+x)*4+3]>th){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  }
-  return x1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
-}
-/* P: titik pose dalam piksel canvas {x,y,v}. Indeks MediaPipe:
-   11/12 bahu, 23/24 pinggul, 25/26 lutut, 27/28 pergelangan kaki. */
-function placeGarment(type,P,cw,ch){
-  const ok=q=>q&&q.v>=0.45;
-  const ls=P[11],rs=P[12];
-  const sh={x:(ls.x+rs.x)/2,y:(ls.y+rs.y)/2};
-  const shoulderW=Math.hypot(rs.x-ls.x,rs.y-ls.y);
-  const rotS=Math.atan2(rs.y-ls.y,rs.x-ls.x);
-  const down={x:-Math.sin(rotS),y:Math.cos(rotS)};
-  let hp,hipW,rotH=rotS;
-  const hipsReal=ok(P[23])&&ok(P[24]);
-  if(hipsReal){
-    hp={x:(P[23].x+P[24].x)/2,y:(P[23].y+P[24].y)/2};
-    hipW=Math.hypot(P[24].x-P[23].x,P[24].y-P[23].y);
-    rotH=Math.atan2(P[24].y-P[23].y,P[24].x-P[23].x);
-  }else{
-    hp={x:sh.x+down.x*shoulderW*1.4,y:sh.y+down.y*shoulderW*1.4};
-    hipW=shoulderW*0.75;
-  }
-  const torso=Math.max(Math.hypot(hp.x-sh.x,hp.y-sh.y),shoulderW*0.8);
-  const kneesOk=ok(P[25])&&ok(P[26]), anklesOk=ok(P[27])&&ok(P[28]);
-  const mid=(a,b)=>({x:(P[a].x+P[b].x)/2,y:(P[a].y+P[b].y)/2});
-  const waist={x:hp.x-down.x*torso*0.05,y:hp.y-down.y*torso*0.05};
-  let len;
-  if(type==='pants'){
-    if(anklesOk){const a=mid(27,28);len=Math.hypot(a.x-waist.x,a.y-waist.y)}
-    else if(kneesOk){const k=mid(25,26);len=Math.hypot(k.x-waist.x,k.y-waist.y)*2.0}
-    else len=torso*1.9;
-    len=Math.max(len,torso*0.8);
-  }else if(type==='dress'){
-    if(kneesOk){const k=mid(25,26);len=Math.hypot(k.x-sh.x,k.y-sh.y)*0.95}
-    else len=torso*1.95;
-  }else if(type==='jacket')len=torso*1.22;
-  else len=torso*1.12;
-  return {sh,hp,waist,shoulderW,hipW,torso,rotS,rotH,len,hipsReal,kneesOk,anklesOk};
-}
-/*PURE-END*/
-
-/* ===== Aset pakaian untuk cermin: cutout transparan, atau vektor bila tidak ada ===== */
-const assetCache=new Map();
-function loadImage(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('gagal muat'));i.src=src})}
-function buildCutout(img){
-  const max=480,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
-  const w=Math.max(1,Math.round(img.naturalWidth*s)),h=Math.max(1,Math.round(img.naturalHeight*s));
-  const c=document.createElement('canvas');c.width=w;c.height=h;
-  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
-  const d=x.getImageData(0,0,w,h);
-  let transparent=0;for(let i=3;i<d.data.length;i+=4)if(d.data[i]<200)transparent++;
-  if(transparent/(w*h)<0.05){
-    const removed=floodAlpha(d.data,w,h,46);
-    if(removed<0.12||removed>0.88)return null; /* latar tidak polos: jangan paksa */
-    x.putImageData(d,0,0);
-  }
-  const b=alphaBounds(d.data,w,h,20);
-  if(!b||b.w<w*0.15||b.h<h*0.15)return null;
-  const o=document.createElement('canvas');o.width=b.w;o.height=b.h;
-  o.getContext('2d').drawImage(c,b.x,b.y,b.w,b.h,0,0,b.w,b.h);
-  return o;
-}
-async function getAsset(p){
-  const src=p.cut||p.photo; if(!src)return null;
-  if(assetCache.has(src))return assetCache.get(src);
-  let out=null;
-  try{out=buildCutout(await loadImage(src))}catch(e){out=null}
-  assetCache.set(src,out);return out;
-}
-const ART={
-  shirt:{ay:42,span:124,bot:238,d:'M70 28 L38 42 L18 92 L48 104 L48 232 Q100 246 152 232 L152 104 L182 92 L162 42 L130 28 Q100 52 70 28Z'},
-  dress:{ay:24,span:70,bot:240,d:'M72 24 Q100 48 128 24 L140 86 L176 232 Q100 252 24 232 L60 86Z'},
-  pants:{ay:26,span:96,bot:238,d:'M52 26 H148 L160 238 H116 L100 108 L84 238 H40Z'},
-  jacket:{ay:44,span:132,bot:236,d:'M68 26 L34 44 L22 150 L50 156 L52 236 H148 L150 156 L178 150 L166 44 L132 26 L100 76Z'}
-};
-
-/* ===== Cermin kamera ===== */
-let stream=null,poseLandmarker=null,poseState='idle',raf=null,mirrorAsset=null,tr=null;
-const IDX=[11,12,23,24,25,26,27,28];
-function resetTrack(){tr={cur:{},tgt:{},seen:0,last:0,vt:-1}}
-resetTrack();
-$('#tryBtn').onclick=async()=>{
-  const p=currentStore.products[index]; if(!p)return toast('Belum ada produk untuk dicoba.');
-  openModal('#mirrorModal'); mirrorAsset=null;
-  $('#poseBadge').textContent=p.name+' · '+rupiah(p.price);
-  getAsset(p).then(a=>{mirrorAsset=a});
-  startCam();
-};
-async function loadPose(){
-  if(poseLandmarker)return true;
-  try{
-    let vision,base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-    try{vision=await import(base+'/vision_bundle.mjs')}
-    catch(e){base='https://unpkg.com/@mediapipe/tasks-vision@0.10.14';vision=await import(base+'/vision_bundle.mjs')}
-    const files=await vision.FilesetResolver.forVisionTasks(base+'/wasm');
-    const model='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-    for(const delegate of ['GPU','CPU']){
-      try{poseLandmarker=await vision.PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate},runningMode:'VIDEO',numPoses:1});break}
-      catch(e){poseLandmarker=null}
-    }
-    return !!poseLandmarker;
-  }catch(e){console.warn('Pose tidak tersedia',e);return false}
-}
-async function startCam(){
-  if(stream)return;
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
-    const v=$('#cam'); v.srcObject=stream; await v.play();
-    resetTrack(); poseState='loading';
-    $('#mirrorInfo').textContent='Kamera menyala. Memuat pelacak pose…';
-    drawLoop();
-    const ok=await loadPose();
-    poseState=ok?'ready':'failed';
-    $('#mirrorInfo').textContent=ok
-      ?'Berdiri menghadap kamera, agak jauh, sampai bahu dan pinggulmu terlihat. Pakaian mengikuti pose secara perkiraan.'
-      :'Pelacak pose tidak termuat di perangkat ini. Pakaian ditampilkan di tengah layar; atur dengan tiga pengatur di bawah.';
-  }catch(e){
-    stream=null;toast('Kamera tidak bisa dinyalakan. Izinkan akses kamera di browser.');
-  }
-}
-$('#startCamBtn').onclick=startCam;
-function stopCam(){
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  stream=null;if(raf)cancelAnimationFrame(raf);raf=null;
-  $('#cam').srcObject=null;resetTrack();closeModals();
-}
-$('#stopCamBtn').onclick=stopCam;
-
-function drawWorn(ctx,p,asset,g,cw,ch,size,ox,oy){
-  ctx.save();
-  ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
-  if(p.type==='pants'){
-    ctx.translate(g.waist.x+ox,g.waist.y+oy);ctx.rotate(g.rotH*0.7);
-    const w=g.hipW*1.6*size, len=g.len*size;
-    if(asset){
-      const iw=g.hipW*1.9*size;
-      const h=clamp(iw/(asset.width/asset.height),len*0.8,len*1.2);
-      ctx.drawImage(asset,-iw/2,0,iw,h);
-    }else{
-      const a=ART.pants,sx=w/a.span,sy=len/(a.bot-a.ay);
-      ctx.scale(sx,sy);ctx.translate(-100,-a.ay);paintVector(ctx,p,a);
-    }
-  }else{
-    ctx.translate(g.sh.x+ox,g.sh.y+oy);ctx.rotate(g.rotS);
-    const len=g.len*size;
-    if(asset){
-      const wMul=p.type==='dress'?1.65:1.9;
-      const w=g.shoulderW*wMul*size;
-      const h=clamp(w/(asset.width/asset.height),len*0.85,len*1.4);
-      ctx.drawImage(asset,-w/2,-g.torso*0.1,w,h);
-    }else{
-      const a=ART[p.type]||ART.shirt;
-      const sx=g.shoulderW*1.2*size/a.span;
-      const sy=clamp(len/(a.bot-a.ay),sx*0.7,sx*1.7);
-      ctx.translate(0,g.torso*0.02);
-      ctx.scale(sx,sy);ctx.translate(-100,-a.ay);paintVector(ctx,p,a);
-    }
-  }
-  ctx.restore();
-}
-function paintVector(ctx,p,a){
-  const path=new Path2D(a.d);
-  ctx.fillStyle=p.color;ctx.strokeStyle=shade(p.color,-35);ctx.lineWidth=2.5;
-  ctx.globalAlpha=.94;ctx.fill(path);ctx.shadowColor='transparent';ctx.stroke(path);
-  ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(78,a.ay+70,22,70,-.15,0,Math.PI*2);ctx.fill();
-}
-function manualPose(cw,ch){
-  const mk=(x,y)=>({x:x*cw,y:y*ch,v:1});
-  return {11:mk(.35,.30),12:mk(.65,.30),23:mk(.40,.58),24:mk(.60,.58),25:mk(.40,.76),26:mk(.60,.76),27:mk(.40,.93),28:mk(.60,.93)};
-}
-function drawLoop(){
-  if(raf)cancelAnimationFrame(raf);
-  const v=$('#cam'),c=$('#overlay'),ctx=c.getContext('2d');
-  const step=()=>{
-    if(!stream)return;
-    const now=performance.now();
-    const r=c.getBoundingClientRect(),W=Math.max(2,Math.round(r.width*2)),H=Math.max(2,Math.round(r.height*2));
-    if(c.width!==W||c.height!==H){c.width=W;c.height=H}
-    ctx.clearRect(0,0,W,H);
-    const dt=tr.last?Math.min(now-tr.last,100):16; tr.last=now;
-    const p=currentStore&&currentStore.products[index];
-    if(poseLandmarker&&v.readyState>=2&&v.videoWidth&&v.currentTime!==tr.vt){
-      tr.vt=v.currentTime;
-      try{
-        const out=poseLandmarker.detectForVideo(v,now);
-        const lm=out.landmarks&&out.landmarks[0];
-        if(lm&&(lm[11].visibility??1)>=.5&&(lm[12].visibility??1)>=.5){
-          for(const i of IDX){
-            const m=coverMap(v.videoWidth,v.videoHeight,W,H,lm[i].x,lm[i].y,true);
-            tr.tgt[i]={x:m.x,y:m.y,v:lm[i].visibility??1};
-          }
-          tr.seen=now;
-        }
-      }catch(e){}
-    }
-    for(const i of IDX){
-      const t=tr.tgt[i]; if(!t)continue;
-      const cu=tr.cur[i];
-      if(!cu)tr.cur[i]={...t};
-      else{cu.x=smoothTo(cu.x,t.x,dt,90);cu.y=smoothTo(cu.y,t.y,dt,90);cu.v=t.v}
-    }
-    const size=Number($('#sizeRange').value)/100;
-    const ox=Number($('#xRange').value)/100*W*.25, oy=Number($('#yRange').value)/100*H*.25;
-    const present=tr.seen&&now-tr.seen<800&&tr.cur[11]&&tr.cur[12];
-    if(p&&present){
-      drawWorn(ctx,p,mirrorAsset,placeGarment(p.type,tr.cur,W,H),W,H,size,ox,oy);
-      $('#poseBadge').textContent='LIVE · '+p.name+' · mengikuti pose (perkiraan)';
-    }else if(p&&poseState==='failed'){
-      drawWorn(ctx,p,mirrorAsset,placeGarment(p.type,manualPose(W,H),W,H),W,H,size,ox,oy);
-      $('#poseBadge').textContent='LIVE · atur manual (pose tidak tersedia)';
-    }else if(p){
-      $('#poseBadge').textContent=poseState==='loading'?'Memuat pelacak pose…':'Badan belum terdeteksi — mundur sampai bahu & pinggul terlihat';
-    }
-    raf=requestAnimationFrame(step);
-  };
-  raf=requestAnimationFrame(step);
-}
 (async()=>{await refreshSession();updateLogin();renderStores();await loadStores()})();
 </script>
 </body>

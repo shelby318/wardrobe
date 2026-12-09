@@ -13,13 +13,7 @@ diarahkan ke kontak WhatsApp atau link olshop masing-masing toko.
 - Harga, tombol hubungi toko (WhatsApp), dan tombol link olshop.
 - Buat toko + akun pemilik (Supabase Auth) + tambah produk + upload foto
   produk ke bucket `product-photos`; toko terlihat semua pengunjung.
-- Cermin kamar ganti: kamera real time, pakaian mengikuti pose
-  bahu/pinggul/lutut/pergelangan kaki dengan MediaPipe Pose Landmarker
-  (pemetaan object-fit: cover + cermin, penghalusan gerakan, cutout
-  transparan; foto tanpa latar transparan dibersihkan latar polosnya
-  atau diganti gambar vektor, bukan kotak foto melayang). Ada pengatur
-  ukuran/posisi manual sebagai cadangan. Ini pratinjau 2D mengikuti pose,
-  bukan simulasi kain 3D fisik: lipatan dan ukuran asli tidak dihitung.
+- Tanpa cermin/kamera: fokus etalase mal 3D dan slide pakaian 3D.
 
 ## Supabase
 
@@ -35,10 +29,9 @@ di database, yang tampil hanya toko sungguhan itu.
 
 ## Foto produk contoh
 
-Toko contoh **Arunika Fashion** memakai 8 foto pakaian asli (bukan
-ilustrasi) di `assets/`: etalase dan slide memakai `assets/<nama>.jpg`,
-cermin kamera memakai versi latar transparan `assets/<nama>-cut.webp`
-agar pakaian menempel mengikuti badan, bukan kotak foto. Sumber foto
+Toko contoh **Arunika Fashion** memakai foto pakaian asli (bukan
+ilustrasi) di `assets/`: etalase dan slide 3D memakai versi latar
+transparan `assets/<nama>-cut.webp` agar pakaian tampil bersih. Sumber foto
 (halaman produk asal, diakses 8 Des 2026):
 
 - `kemeja-biru` — https://www.davidjones.com/product/swims-amalfi-long-sleeve-italian-linen-shirt-27106639?nav=962905

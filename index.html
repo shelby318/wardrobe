@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wardrobe — Mall Pajangan Pakaian 3D</title>
 <meta name="description" content="Jelajahi toko pajangan pakaian 3D, geser koleksinya, lihat harga, lalu hubungi toko atau buka tautan toko daringnya.">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -169,7 +170,7 @@ body{min-height:var(--tg-viewport-stable-height,100dvh)}
   <div><div class="logo">Ward<span>robe</span></div><div class="tag">Mall pajangan pakaian 3D</div></div>
   <div class="spacer"></div>
   <input class="search" id="search" placeholder="Cari toko atau pakaian…">
-  <button class="btn telegram" id="telegramBtn" type="button" aria-live="polite">Masuk dengan Telegram</button>
+  <button class="btn telegram" id="telegramBtn" type="button" aria-live="polite">Memuat Telegram…</button>
   <button class="btn pink" id="createBtn">Buat Toko</button>
 </header>
 
@@ -237,7 +238,7 @@ body{min-height:var(--tg-viewport-stable-height,100dvh)}
 <div class="toast" id="toast"></div>
 <footer>Wardrobe — etalase pajangan pakaian. Pembelian dilakukan langsung ke toko melalui kontak atau tautan toko daring masing-masing.</footer>
 
-<script src="config.js"></script>
+<script src="config.js?v=20261209-telegram2"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
@@ -302,48 +303,99 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
    CATATAN KEAMANAN: initDataUnsafe belum terverifikasi server (HMAC token
    bot), jadi identitas ini belum bukti kuat — lihat README. */
 const TELEGRAM_BOT_USERNAME='wardrobe_mall_bot';
-const telegramWebApp=(window.Telegram&&window.Telegram.WebApp)||null;
-const telegramUser=(telegramWebApp&&telegramWebApp.initDataUnsafe&&telegramWebApp.initDataUnsafe.user)||null;
-const inTelegram=!!(telegramWebApp&&(telegramWebApp.initData||telegramUser||
-  (telegramWebApp.platform&&telegramWebApp.platform!=='unknown')));
+let telegramWebApp=null, telegramUser=null, inTelegram=false, telegramReadyCalled=false;
+/* Cadangan manual: Telegram menaruh data peluncuran di hash URL
+   (#tgWebAppData=...&tgWebAppPlatform=...). Membacanya sendiri membuat
+   login tetap terbaca walau telegram-web-app.js lambat/gagal dimuat atau
+   initDataUnsafe belum terisi saat skrip halaman pertama jalan. */
+function parseTelegramLaunch(){
+  let user=null, platform='';
+  const sources=[location.hash.replace(/^#/,''),location.search.replace(/^\?/,'')];
+  for(const src of sources){
+    if(!src)continue;
+    try{
+      const params=new URLSearchParams(src);
+      platform=platform||params.get('tgWebAppPlatform')||'';
+      const data=params.get('tgWebAppData');
+      if(data){
+        const inner=new URLSearchParams(data);
+        const rawUser=inner.get('user');
+        if(rawUser){try{user=JSON.parse(rawUser)}catch(e){}}
+      }
+      if(!user&&params.get('user')){try{user=JSON.parse(params.get('user'))}catch(e){}}
+    }catch(e){}
+  }
+  return {user,platform};
+}
+function refreshTelegramState(){
+  telegramWebApp=(window.Telegram&&window.Telegram.WebApp)||telegramWebApp;
+  const launch=parseTelegramLaunch();
+  const unsafeUser=telegramWebApp&&telegramWebApp.initDataUnsafe&&telegramWebApp.initDataUnsafe.user;
+  if(unsafeUser||launch.user)telegramUser=unsafeUser||launch.user;
+  const platform=(telegramWebApp&&telegramWebApp.platform)||launch.platform||'';
+  inTelegram=!!(telegramUser||(telegramWebApp&&telegramWebApp.initData)||
+    (platform&&platform!=='unknown'));
+  return telegramUser;
+}
 function telegramDisplayName(user){
   if(!user)return '';
   const fullName=[user.first_name,user.last_name].filter(Boolean).join(' ').trim();
   return fullName||(user.username?'@'+user.username:'Pengguna Telegram');
 }
-function initTelegram(){
+function renderTelegramBtn(){
+  refreshTelegramState();
   const btn=$('#telegramBtn');
-  if(telegramWebApp){
+  if(telegramUser){
+    const name=telegramDisplayName(telegramUser);
+    btn.textContent='Telegram: '+name;
+    btn.classList.add('is-user');
+    btn.title='Sudah masuk dengan Telegram sebagai '+name;
+  }else if(inTelegram){
+    /* Sudah di dalam Telegram: jangan tampilkan tombol masuk lagi. */
+    btn.textContent='Telegram';
+    btn.classList.add('is-user');
+    btn.title='Wardrobe dibuka dari Telegram, tetapi data akun belum terbaca';
+  }else{
+    btn.textContent='Masuk dengan Telegram';
+    btn.classList.remove('is-user');
+    btn.title='Masuk dengan akun Telegram';
+  }
+  btn.setAttribute('aria-label',btn.title);
+}
+function initTelegram(){
+  refreshTelegramState();
+  if(telegramWebApp&&!telegramReadyCalled){
+    telegramReadyCalled=true;
     try{telegramWebApp.ready()}catch(e){}
     try{telegramWebApp.expand()}catch(e){}
     try{telegramWebApp.setHeaderColor('#fffaf3')}catch(e){}
     try{telegramWebApp.setBackgroundColor('#fffaf3')}catch(e){}
   }
-  if(inTelegram&&telegramUser){
-    const name=telegramDisplayName(telegramUser);
-    btn.textContent='Telegram: '+name;
-    btn.classList.add('is-user');
-    btn.title='Sudah masuk dengan Telegram sebagai '+name;
-    btn.setAttribute('aria-label',btn.title);
-  }else if(inTelegram){
-    btn.textContent='Masuk dengan Telegram';
-    btn.title='Buka Wardrobe dari bot Telegram agar akunmu terbaca';
-  }
-  btn.onclick=()=>{
-    if(inTelegram&&telegramUser){
+  renderTelegramBtn();
+  $('#telegramBtn').onclick=()=>{
+    renderTelegramBtn();
+    if(telegramUser){
       toast('Sudah masuk dengan Telegram sebagai '+telegramDisplayName(telegramUser)+'.');
       return;
     }
-    const botUrl='https://t.me/'+TELEGRAM_BOT_USERNAME;
-    if(inTelegram&&telegramWebApp.openTelegramLink)telegramWebApp.openTelegramLink(botUrl);
-    else window.open(botUrl,'_blank','noopener');
+    if(inTelegram){
+      toast('Data akun Telegram belum terbaca. Tutup Wardrobe, lalu buka lagi dari tombol menu @'+TELEGRAM_BOT_USERNAME+'.');
+      return;
+    }
+    window.open('https://t.me/'+TELEGRAM_BOT_USERNAME,'_blank','noopener');
   };
+  /* Data akun bisa terisi sesaat setelah halaman tampil di sebagian
+     klien Telegram; periksa ulang beberapa kali dan saat halaman
+     kembali terlihat, supaya status login berubah sendiri. */
+  [100,300,800,1500,3000].forEach(ms=>setTimeout(renderTelegramBtn,ms));
+  window.addEventListener('pageshow',renderTelegramBtn);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderTelegramBtn()});
 }
-
 function isTelegramOwner(store){
   return !!(telegramUser&&store&&store.telegramId&&store.telegramId===String(telegramUser.id));
 }
 function requireTelegram(){
+  refreshTelegramState();
   if(telegramUser)return true;
   toast('Masuk dulu dengan akun Telegram untuk membuat toko.');
   window.open('https://t.me/'+TELEGRAM_BOT_USERNAME,'_blank','noopener');

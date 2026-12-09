@@ -33,13 +33,22 @@ Pengaturan bot yang perlu dilakukan pemilik akun Telegram:
 1. Buat bot lewat BotFather dengan username di atas (atau username lain
    yang tersedia).
 2. Atur Mini App / tombol menu bot ke
-   `https://shelby318.github.io/wardrobe/`.
+   `https://shelby318.github.io/wardrobe/?v=20261209-2`. Akhiran `?v=…`
+   adalah penangkal cache: naikkan angkanya setiap kali `index.html`
+   berubah, karena webview Telegram dan GitHub Pages (cache 10 menit)
+   bisa menampilkan versi lama yang masih meminta masuk lagi.
 3. Buka bot, ketuk tombol menu, dan pastikan nama pengguna Telegram tampil
-   di header Wardrobe.
+   di header Wardrobe. Membuka tautan situs langsung dari chat membuka
+   peramban dalam Telegram (bukan Mini App), jadi data akun tidak terbaca
+   dan tombol **Masuk dengan Telegram** tetap tampil — itu normal.
 
-Login hanya dengan Telegram: dibuka dari Telegram, pengguna otomatis
-masuk sekali dari akun Telegramnya dan namanya tampil di header; di web
-biasa tombol **Masuk dengan Telegram** membuka bot. Membuat toko dan
+Login hanya dengan Telegram: dibuka dari tombol menu bot, pengguna
+otomatis masuk sekali dari akun Telegramnya dan namanya tampil di header
+tanpa tombol masuk. Deteksi membaca `initDataUnsafe` sekaligus data
+peluncuran `tgWebAppData` di hash URL sebagai cadangan, dan memeriksa
+ulang beberapa kali setelah halaman tampil, jadi status login tetap
+terbaca walau skrip Telegram lambat/gagal dimuat. Di web biasa tombol
+**Masuk dengan Telegram** membuka bot. Membuat toko dan
 menambah produk memakai ID akun Telegram (`stores.telegram_id`) sebagai
 identitas pemilik — tanpa email dan tanpa kata sandi.
 
